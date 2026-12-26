@@ -142,7 +142,30 @@ input[type=text],input[type=tel]{width:100%;padding:14px;border:1px solid #bbb;b
 <div onclick="joindre('document')"><span style="background:#7b2ff7">📄</span>Document</div>
 <div onclick="aller('s-media')"><span style="background:#e91e63">🖼️</span>Photos et vidéos</div>
 <div onclick="joindre('audio')"><span style="background:#ff9800">🎵</span>Audio</div>
-<div onclick="envoyerTexte('�<script>
+<div onclick="envoyerTexte('📍 Localisation partagée')"><span style="background:#4caf50">📍</span>Localisation</div>
+<div onclick="envoyerTexte('👤 Contact partagé')"><span style="background:#2196f3">👤</span>Contact</div>
+<div onclick="envoyerTexte('📊 Sondage')"><span style="background:#009688">📊</span>Sondage</div>
+</div>
+</div>
+
+<div id="bar">
+<div class="box">
+<button onclick="ajouterEmoji()">😊</button>
+<input type="text" id="texte" placeholder="Écrire un message" oninput="changerBouton()" onkeydown="if(event.key==='Enter')envoyer()">
+<button onclick="basculer('attach')">📎</button>
+<button onclick="aller('s-media')">📷</button>
+</div>
+<button id="send" onclick="envoyerOuVocal()">🎤</button>
+</div>
+
+<button id="pencil" onclick="basculer('menu')" style="display:none">✏️</button>
+
+<nav class="tabs" id="tabs" style="display:none">
+<button id="tabMonde" onclick="onglet('monde')">Tout le monde</button>
+<button id="tabPrive" onclick="onglet('prive')">Discussions privées</button>
+</nav>
+<input type="file" id="fichierJoint" hidden onchange="fichierChoisi(event)">
+</div><script>
 let historique=[],personnes=[],groupes=[];
 let groupeActuel=null,photoGroupeData='',medias=[],moi=null;
 
@@ -205,4 +228,171 @@ function ligne(p,action,extra=''){
 }
 function afficherMonde(){
  document.getElementById('listeMonde').innerHTML=
-  personnes.map((p,i)=>ligne(p,`ouvrirChat('${p.nom}')`)).join('')||�
+  personnes.map((p,i)=>ligne(p,`ouvrirChat('${p.nom}')`)).join('')||'<p style="padding:20px">Personne pour le moment.</p>';
+}
+function afficherPrive(){
+ document.getElementById('listePrive').innerHTML=
+  groupes.map((g,i)=>ligne({nom:g.nom,photo:g.photo,sous:'Groupe 🔒'},`demanderCode(${i})`)).join('');
+}
+function ouvrirGroupe(){
+ document.getElementById('listeAjout').innerHTML=
+  personnes.map((p,i)=>ligne(p,'',`<input type="checkbox" class="check" value="${i}" onclick="event.stopPropagation()">`)).join('');
+ aller('s-groupe');
+}
+function photoChoisie(e){
+ let f=e.target.files[0];if(!f)return;
+ let r=new FileReader();
+ r.onload=()=>{photoGroupeData=r.result;document.getElementById('apercuGroupe').innerHTML=`<img src="${r.result}">`;};
+ r.readAsDataURL(f);
+}
+async function creerGroupe(){
+ let nom=document.getElementById('nomGroupe').value.trim();
+ let code=lireCode('codeGroupe');
+ let ajoutes=[...document.querySelectorAll('#listeAjout .check:checked')].map(c=>personnes[c.value].nom);
+ if(!nom)return alert('Écris le nom du groupe');
+ if(code.length<4)return alert('Écris le code secret : 4 chiffres ou lettres');
+ let g={nom,code,photo:photoGroupeData,membres:ajoutes,messages:[]};
+ if(window.sauverGroupe)await window.sauverGroupe(g);
+ groupes.push(g);
+ alert('Groupe créé. Le code '+code+' est envoyé automatiquement aux personnes ajoutées.');
+ groupeActuel=g;afficherPrive();ouvrirChat(nom);
+}
+function demanderCode(i){groupeActuel=groupes[i];faireCodes(document.getElementById('codeEntrer'));aller('s-entrer');}
+function entrerGroupe(){
+ if(lireCode('codeEntrer')!==groupeActuel.code)return alert('Code incorrect');
+ ouvrirChat(groupeActuel.nom);
+}
+function ouvrirChat(titre){
+ document.getElementById('messages').innerHTML='';
+ aller('s-chat');
+}
+function afficherMessage(texte,moiMsg=true){
+ let d=document.createElement('div');d.className='msg'+(moiMsg?' me':'');d.innerHTML=texte;
+ document.getElementById('messages').appendChild(d);
+ d.scrollIntoView();
+}
+function envoyerTexte(texte){
+ afficherMessage(texte);
+ if(window.envoyerFirebase)window.envoyerFirebase(texte,moi?moi.nom:'Moi',groupeActuel?groupeActuel.nom:'privé');
+ document.getElementById('attach').style.display='none';
+}
+function changerBouton(){
+ document.getElementById('send').textContent=
+  document.getElementById('texte').value.trim()?'➤':'🎤';
+}
+function envoyer(){
+ let t=document.getElementById('texte').value.trim();if(!t)return;
+ envoyerTexte(t);document.getElementById('texte').value='';changerBouton();
+}
+function envoyerOuVocal(){
+ if(document.getElementById('texte').value.trim())envoyer();
+ else alert('Maintiens pour enregistrer le message vocal 🎤');
+}
+function ajouterEmoji(){document.getElementById('texte').value+='😊';changerBouton();document.getElementById('texte').focus();}
+function joindre(type){
+ let f=document.getElementById('fichierJoint');
+ f.accept=type==='audio'?'audio/*':'*/*';f.click();
+}
+function fichierChoisi(e){
+ let f=e.target.files[0];if(f)envoyerTexte('📎 '+f.name);
+}
+function mediaChoisi(e){
+ [...e.target.files].forEach(f=>{
+  let url=URL.createObjectURL(f);
+  let type=f.type.startsWith('video')?'video':'photo';
+  medias.push({url,type});
+  envoyerTexte(type==='video'?`<video src="${url}" controls></video>`:`<img src="${url}">`);
+ });
+ afficherGallery('tout');allerSans('s-chat');
+}
+function afficherGallery(filtre){
+ document.getElementById('gallery').innerHTML=medias
+  .filter(m=>filtre==='tout'||m.type===filtre)
+  .map(m=>m.type==='video'?`<video src="${m.url}" controls></video>`:`<img src="${m.url}">`).join('');
+}
+function filtrer(f,btn){
+ document.querySelectorAll('.filter button').forEach(b=>b.classList.remove('on'));
+ btn.classList.add('on');afficherGallery(f);
+}
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDFonz8pg5GyOJYQb5s6bCYgQuCaCB7L7s",
+  authDomain: "urtin-2026-9df88.firebaseapp.com",
+  projectId: "urtin-2026-9df88",
+  storageBucket: "urtin-2026-9df88.firebasestorage.app",
+  messagingSenderId: "460691539106",
+  appId: "1:460691539106:web:ab7b9868a6f6f6587a83fb",
+  measurementId: "G-LBYX2FTV35"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// Connexion automatique, pour respecter tes règles Firestore
+await signInAnonymously(auth);
+
+window.sauverUtilisateur = async function(u){
+  await addDoc(collection(db,"utilisateurs"),{...u,date:serverTimestamp()});
+};
+window.sauverGroupe = async function(g){
+  await addDoc(collection(db,"groupes"),{nom:g.nom,code:g.code,membres:g.membres,date:serverTimestamp()});
+};
+window.envoyerFirebase = async function(texte,nom,salon){
+  await addDoc(collection(db,"messages"),{texte,nom,salon,date:serverTimestamp()});
+};
+
+// Tout le monde en direct
+onSnapshot(collection(db,"utilisateurs"),(snap)=>{
+  personnes=snap.docs.map(d=>d.data());
+  afficherMonde();
+});
+// Les groupes en direct
+onSnapshot(collection(db,"groupes"),(snap)=>{
+  groupes=snap.docs.map(d=>({...d.data(),messages:[]}));
+  afficherPrive();
+});
+// Les messages en direct
+const q=query(collection(db,"messages"),orderBy("date"));
+onSnapshot(q,(snap)=>{
+  snap.docChanges().forEach((change)=>{
+    if(change.type==="added"){
+      let m=change.doc.data();
+      if(!moi||m.nom!==moi.nom)afficherMessage("<b>"+m.nom+"</b><br>"+m.texte,false);
+    }
+  });
+});
+</script>
+  <script>
+let photoProfilData='';
+function photoProfilChoisie(e){
+ let f=e.target.files[0];if(!f)return;
+ let img=new Image();
+ img.onload=function(){
+  let c=document.createElement('canvas');
+  c.width=200;c.height=200;
+  c.getContext('2d').drawImage(img,0,0,200,200);
+  photoProfilData=c.toDataURL('image/jpeg',0.7);
+  document.getElementById('apercuProfil').innerHTML='<img src="'+photoProfilData+'">';
+ };
+ img.src=URL.createObjectURL(f);
+}
+function inscrire(){
+ let nom=document.getElementById('nom').value.trim();
+ let numero=document.getElementById('numero').value.trim();
+ if(!nom||!numero)return alert('Écris ton nom et ton numéro');
+ moi={nom,numero,photo:photoProfilData};
+ localStorage.setItem('urtin_moi',JSON.stringify(moi));
+ aller('s-confirm');
+ document.querySelector('#s-confirm .codes input').focus();
+}
+</script>
+</body>
+</html>
