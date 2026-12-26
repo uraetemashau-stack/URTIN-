@@ -11,15 +11,16 @@ body{margin:0;background:#fff;color:#111;padding-bottom:90px}
 h1{text-align:center;color:#7c3aed;letter-spacing:2px;margin:8px 0}
 h2{text-align:center}
 .onglets{display:flex;gap:8px;margin:16px 0}
-.onglets div{flex:1;text-align:center;padding:12px 4px;border:2px solid #7c3aed;border-radius:30px;color:#7c3aed;font-weight:bold;cursor:pointer;font-size:14px}
+.onglets div{flex:1;text-align:center;padding:12px 2px;border:2px solid #7c3aed;border-radius:30px;color:#7c3aed;font-weight:bold;cursor:pointer;font-size:13px}
 .onglets .actif{background:#7c3aed;color:#fff}
 .photo{width:120px;height:120px;border-radius:50%;background:#ede9fe;border:3px solid #7c3aed;margin:20px auto;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;font-size:40px}
 .photo img{width:100%;height:100%;object-fit:cover}
 label{font-weight:bold;display:block;margin:18px 0 8px}
 input[type=text],input[type=tel]{width:100%;padding:15px;border:2px solid #ddd;border-radius:14px;font-size:17px;outline:none;margin-top:8px}
 input:focus{border-color:#7c3aed}
-.codes{display:flex;gap:12px;justify-content:center}
+.codes{display:flex;gap:12px;justify-content:center;margin-top:10px}
 .codes input{width:62px;height:62px;padding:0;text-align:center;font-size:26px;font-weight:bold;border:2px solid #ddd;border-radius:14px;outline:none}
+.codes input:focus{border-color:#7c3aed}
 button{width:100%;padding:16px;margin-top:18px;background:#7c3aed;color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:bold;cursor:pointer}
 .rouge{background:#dc2626}
 .hidden{display:none!important}
@@ -27,12 +28,14 @@ button{width:100%;padding:16px;margin-top:18px;background:#7c3aed;color:#fff;bor
 .user img{width:56px;height:56px;border-radius:50%;object-fit:cover}
 .avatar{width:56px;height:56px;min-width:56px;border-radius:50%;background:#ede9fe;display:flex;align-items:center;justify-content:center;font-size:24px}
 .small{color:#666;font-size:14px}
+.vert{color:#16a34a;font-size:14px;font-weight:bold}
 .nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #eee;display:flex;justify-content:space-around;padding:10px 0;z-index:10}
 .nav div{text-align:center;font-size:12px;cursor:pointer;color:#666}
 .nav .actif{color:#7c3aed;font-weight:bold}
 .nav span{display:block;font-size:24px}
 .bulle{background:#ede9fe;padding:12px 14px;border-radius:16px;margin:10px 0;max-width:85%}
 .moi{background:#7c3aed;color:#fff;margin-left:auto}
+.carte{border:2px solid #ede9fe;border-radius:18px;padding:16px;margin-top:18px}
 </style>
 </head>
 <body>
@@ -48,7 +51,7 @@ button{width:100%;padding:16px;margin-top:18px;background:#7c3aed;color:#fff;bor
   <label>Ton numéro</label>
   <input type="tel" id="numero" placeholder="+243 ...">
   <label style="text-align:center">Ton code secret</label>
-  <div class="codes">
+  <div class="codes" id="codesInscription">
     <input type="tel" maxlength="1" inputmode="numeric">
     <input type="tel" maxlength="1" inputmode="numeric">
     <input type="tel" maxlength="1" inputmode="numeric">
@@ -59,7 +62,6 @@ button{width:100%;padding:16px;margin-top:18px;background:#7c3aed;color:#fff;bor
 
 <div class="page hidden" id="page-app">
   <h1>URTIN</h1>
-
   <div class="onglets">
     <div id="onglet-accueil" class="actif">Tout le monde</div>
     <div id="onglet-privee">Privée</div>
@@ -69,6 +71,7 @@ button{width:100%;padding:16px;margin-top:18px;background:#7c3aed;color:#fff;bor
 
   <div id="section-accueil">
     <h2>Tout le monde</h2>
+    <input type="text" id="recherche" placeholder="🔎 Rechercher un nom">
     <div id="liste"></div>
   </div>
 
@@ -82,12 +85,43 @@ button{width:100%;padding:16px;margin-top:18px;background:#7c3aed;color:#fff;bor
 
   <div id="section-groupe" class="hidden">
     <h2>Groupes</h2>
-    <input type="text" id="nomGroupe" placeholder="Nom du nouveau groupe">
-    <button id="creerGroupe">CRÉER UN GROUPE</button>
+
+    <div class="carte">
+      <h2>Créer un groupe</h2>
+      <label>Nom du groupe</label>
+      <input type="text" id="nomGroupe" placeholder="Exemple : Famille">
+      <label style="text-align:center">Crée le code secret du groupe</label>
+      <p class="small" style="text-align:center">Seules les personnes qui connaissent ce code pourront entrer.</p>
+      <div class="codes" id="codesGroupe">
+        <input type="tel" maxlength="1" inputmode="numeric">
+        <input type="tel" maxlength="1" inputmode="numeric">
+        <input type="tel" maxlength="1" inputmode="numeric">
+        <input type="tel" maxlength="1" inputmode="numeric">
+      </div>
+      <button id="creerGroupe">CRÉER LE GROUPE</button>
+    </div>
+
+    <h2>Mes groupes</h2>
     <div id="listeGroupes"></div>
-    <div id="chatGroupe"></div>
-    <input type="text" id="texteGroupe" placeholder="Écris dans le groupe">
-    <button id="envoyerGroupe">ENVOYER AU GROUPE</button>
+
+    <div class="carte hidden" id="zoneCodeGroupe">
+      <h2 id="titreGroupeVerrouille">Groupe verrouillé 🔒</h2>
+      <p class="small" style="text-align:center">Tape le code secret du groupe pour entrer.</p>
+      <div class="codes" id="codesEntrerGroupe">
+        <input type="tel" maxlength="1" inputmode="numeric">
+        <input type="tel" maxlength="1" inputmode="numeric">
+        <input type="tel" maxlength="1" inputmode="numeric">
+        <input type="tel" maxlength="1" inputmode="numeric">
+      </div>
+      <button id="entrerGroupe">ENTRER DANS LE GROUPE</button>
+    </div>
+
+    <div class="hidden" id="zoneChatGroupe">
+      <h2 id="titreGroupeOuvert"></h2>
+      <div id="chatGroupe"></div>
+      <input type="text" id="texteGroupe" placeholder="Écris dans le groupe">
+      <button id="envoyerGroupe">ENVOYER AU GROUPE</button>
+    </div>
   </div>
 
   <div id="section-profil" class="hidden">
@@ -108,8 +142,9 @@ button{width:100%;padding:16px;margin-top:18px;background:#7c3aed;color:#fff;bor
 let photoData = "";
 let utilisateur = null;
 let groupes = [];
+let groupeChoisi = null;
 try { utilisateur = JSON.parse(localStorage.getItem('urtin_user')); } catch(e) {}
-try { groupes = JSON.parse(localStorage.getItem('urtin_groupes')) || []; } catch(e) {}
+try { groupes = JSON.parse(localStorage.getItem('urtin_groupes2')) || []; } catch(e) {}
 
 const photoBox = document.getElementById('photoBox');
 const photoInput = document.getElementById('photoInput');
@@ -122,117 +157,8 @@ photoInput.onchange = () => {
   reader.readAsDataURL(file);
 };
 
-const boxes = [...document.querySelectorAll('.codes input')];
-boxes.forEach((box, i) => {
-  box.addEventListener('input', () => {
-    box.value = box.value.replace(/[^0-9]/g, '').slice(-1);
-    if (box.value && i < boxes.length - 1) boxes[i + 1].focus();
-  });
-  box.addEventListener('keydown', e => {
-    if (e.key === 'Backspace' && !box.value && i > 0) boxes[i - 1].focus();
-  });
-});
-
-function afficherSection(nom) {
-  ['accueil','privee','groupe','profil'].forEach(p => {
-    document.getElementById('section-' + p).classList.toggle('hidden', p !== nom);
-    document.getElementById('onglet-' + p).classList.toggle('actif', p === nom);
-    document.getElementById('nav-' + p).classList.toggle('actif', p === nom);
-  });
-}
-
-function carte(titre, sousTitre, photo, clic) {
-  const div = document.createElement('div');
-  div.className = 'user';
-  if (photo) {
-    const img = document.createElement('img'); img.src = photo; div.appendChild(img);
-  } else {
-    const av = document.createElement('div'); av.className = 'avatar'; av.textContent = '👤'; div.appendChild(av);
-  }
-  const infos = document.createElement('div');
-  const b = document.createElement('b'); b.textContent = titre;
-  const s = document.createElement('div'); s.className = 'small'; s.textContent = sousTitre;
-  infos.appendChild(b); infos.appendChild(s); div.appendChild(infos);
-  if (clic) div.onclick = clic;
-  return div;
-}
-
-function afficherGroupes() {
-  const liste = document.getElementById('listeGroupes');
-  liste.innerHTML = '';
-  if (groupes.length === 0) {
-    liste.innerHTML = '<p class="small" style="text-align:center">Aucun groupe pour le moment. Crée ton premier groupe en haut.</p>';
-  }
-  groupes.forEach(g => liste.appendChild(carte(g, 'Groupe URTIN', '', () => afficherSection('groupe'))));
-}
-
-function ouvrirApp() {
-  document.getElementById('page-inscription').classList.add('hidden');
-  document.getElementById('page-app').classList.remove('hidden');
-  document.getElementById('nav').classList.remove('hidden');
-
-  const liste = document.getElementById('liste');
-  liste.innerHTML = '';
-  liste.appendChild(carte(utilisateur.nom, utilisateur.numero, utilisateur.photoData, () => afficherSection('privee')));
-
-  const listePrivee = document.getElementById('listePrivee');
-  listePrivee.innerHTML = '';
-  listePrivee.appendChild(carte(utilisateur.nom, 'Discussion privée', utilisateur.photoData));
-
-  const profil = document.getElementById('profil');
-  profil.innerHTML = '';
-  profil.appendChild(carte(utilisateur.nom, utilisateur.numero, utilisateur.photoData));
-
-  afficherGroupes();
-  afficherSection('accueil');
-}
-
-document.getElementById('btn').onclick = () => {
-  const nom = document.getElementById('nom').value.trim();
-  const numero = document.getElementById('numero').value.trim();
-  const code = boxes.map(b => b.value).join('');
-  if (!nom || !numero || code.length < 4) { alert('Remplis ton nom, ton numéro et les 4 chiffres du code.'); return; }
-  utilisateur = {nom, numero, code, photoData};
-  try { localStorage.setItem('urtin_user', JSON.stringify(utilisateur)); } catch(e) {}
-  ouvrirApp();
-};
-
-document.getElementById('deconnexion').onclick = () => {
-  localStorage.removeItem('urtin_user');
-  utilisateur = null;
-  boxes.forEach(b => b.value = '');
-  document.getElementById('page-app').classList.add('hidden');
-  document.getElementById('nav').classList.add('hidden');
-  document.getElementById('page-inscription').classList.remove('hidden');
-};
-
-['accueil','privee','groupe','profil'].forEach(p => {
-  document.getElementById('onglet-' + p).onclick = () => afficherSection(p);
-  document.getElementById('nav-' + p).onclick = () => afficherSection(p);
-});
-
-function envoyer(idTexte, idChat) {
-  const texte = document.getElementById(idTexte);
-  if (!texte.value.trim()) return;
-  const bulle = document.createElement('div');
-  bulle.className = 'bulle moi';
-  bulle.textContent = texte.value.trim();
-  document.getElementById(idChat).appendChild(bulle);
-  texte.value = '';
-}
-document.getElementById('envoyerPrive').onclick = () => envoyer('textePrive','chatPrive');
-document.getElementById('envoyerGroupe').onclick = () => envoyer('texteGroupe','chatGroupe');
-
-document.getElementById('creerGroupe').onclick = () => {
-  const nom = document.getElementById('nomGroupe').value.trim();
-  if (!nom) { alert('Écris le nom du groupe.'); return; }
-  groupes.push(nom);
-  try { localStorage.setItem('urtin_groupes', JSON.stringify(groupes)); } catch(e) {}
-  document.getElementById('nomGroupe').value = '';
-  afficherGroupes();
-};
-
-if (utilisateur && utilisateur.nom) ouvrirApp();
-</script>
-</body>
-</html>
+function activerCodes(id) {
+  const boxes = [...document.querySelectorAll('#' + id + ' input')];
+  boxes.forEach((box, i) => {
+    box.addEventListener('input', () => {
+      box.value = box.value.replace(/[^0
