@@ -54,6 +54,7 @@ input[type=text],input[type=tel]{width:100%;padding:14px;margin:8px 0;border:1px
 .filter button.on{background:#6a1b9a;color:#fff}
 #gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 #gallery img,#gallery video{width:100%;height:110px;object-fit:cover;border-radius:10px}
+#resultatAjout{font-size:18px;font-weight:bold;margin-top:16px;text-align:center}
 </style>
 </head>
 <body>
@@ -83,8 +84,17 @@ input[type=text],input[type=tel]{width:100%;padding:14px;margin:8px 0;border:1px
 <p>Écris le code reçu, 4 chiffres ou lettres.</p>
 <div class="codes"></div>
 <button class="btn" onclick="confirmer()">Confirmer</button>
+</section>
+
+<section class="screen" id="s-ajout">
+<h2>Ajouter un contact</h2>
+<p>Écris le nom et le numéro de la personne.</p>
+<input type="text" id="nomContact" placeholder="Nom du contact">
+<input type="tel" id="numeroContact" placeholder="Numéro du contact">
+<button class="btn" onclick="ajouterContact()">Ajouter</button>
+<div id="resultatAjout"></div>
 </section><section class="screen" id="s-monde" style="padding:0">
-<button class="btn" style="margin:16px;width:calc(100% - 32px)" onclick="verifierContact(false)">➕ Ajouter un contact</button>
+<button class="btn" style="margin:16px;width:calc(100% - 32px)" onclick="ouvrirAjout(false)">➕ Ajouter un contact</button>
 <div id="listeMonde"></div>
 </section>
 
@@ -100,7 +110,8 @@ input[type=text],input[type=tel]{width:100%;padding:14px;margin:8px 0;border:1px
 <input type="file" id="photoGroupe" accept="image/*" hidden onchange="photoGroupeChoisie(event)">
 <input type="text" id="nomGroupe" placeholder="Nom du groupe" style="margin-top:16px">
 <p><b>Ajouter des personnes</b></p>
-<button class="btn btn2" onclick="verifierContact(true)">➕ Ajouter un contact ici</button>
+<p class="small">Seulement tes contacts de Discussions privées.</p>
+<button class="btn btn2" onclick="ouvrirAjout(true)">➕ Ajouter un contact ici</button>
 <div id="listeAjout"></div>
 <p style="margin-top:18px"><b>Code secret du groupe</b></p>
 <p class="small">4 chiffres ou lettres. Il sera envoyé automatiquement aux personnes ajoutées.</p>
@@ -133,7 +144,7 @@ input[type=text],input[type=tel]{width:100%;padding:14px;margin:8px 0;border:1px
 
 <div id="menu">
 <button onclick="ouvrirGroupe()">👥 Nouveau groupe</button>
-<button onclick="alert('Choisis une personne dans Tout le monde')">💬 Nouvelle discussion</button>
+<button onclick="onglet('monde')">💬 Nouvelle discussion</button>
 </div>
 
 <div id="attach">
@@ -165,13 +176,15 @@ input[type=text],input[type=tel]{width:100%;padding:14px;margin:8px 0;border:1px
 </nav>
 <input type="file" id="fichierJoint" hidden onchange="fichierChoisi(event)">
 </div><script>
-let historique=[],personnes=[],groupes=[],medias=[];
-let groupeActuel=null,moi=null;
+let historique=[],personnes=[],groupes=[],medias=[],mesContacts=[];
+let groupeActuel=null,moi=null,ajoutDansGroupe=false;
 let photoProfilData='',photoGroupeData='';
 
 try{moi=JSON.parse(localStorage.getItem('urtin_moi')||'null');}catch(e){}
+try{mesContacts=JSON.parse(localStorage.getItem('urtin_contacts')||'[]');}catch(e){}
 if(moi)personnes=[moi];
 
+function sauverContacts(){localStorage.setItem('urtin_contacts',JSON.stringify(mesContacts));}
 function faireCodes(el){
  el.innerHTML='';
  for(let i=0;i<4;i++){
@@ -255,45 +268,68 @@ function ligne(p,action,extra=''){
 }
 function afficherMonde(){
  document.getElementById('listeMonde').innerHTML=
-  personnes.map(p=>ligne(p,`ouvrirChat('${p.nom.replace(/'/g,'')}')`)).join('')
+  personnes.map((p,i)=>ligne(p,`choisirPersonne(${i})`)).join('')
   ||'<p style="padding:20px">Personne pour le moment.</p>';
 }
 function afficherPrive(){
- document.getElementById('listePrive').innerHTML=
-  groupes.map((g,i)=>ligne({nom:g.nom,photo:g.photo,sous:'Groupe 🔒'},`demanderCode(${i})`)).join('')
-  ||'<p style="padding:20px">Aucun groupe. Touche le crayon ✏️ pour créer un groupe.</p>';
+ let html=mesContacts.map((p,i)=>ligne(p,`ouvrirChat('${p.nom.replace(/'/g,'')}')`)).join('');
+ html+=groupes.map((g,i)=>ligne({nom:g.nom,photo:g.photo,sous:'Groupe 🔒'},`demanderCode(${i})`)).join('');
+ document.getElementById('listePrive').innerHTML=html
+  ||'<p style="padding:20px">Aucune discussion privée. Ajoute un contact dans Tout le monde, ou touche le crayon ✏️ pour créer un groupe.</p>';
+}
+function mettreDansPrive(p){
+ if(!mesContacts.find(c=>normaliser(c.numero)===normaliser(p.numero))){
+  mesContacts.push({nom:p.nom,numero:p.numero,photo:p.photo||''});
+  sauverContacts();
+ }
+ afficherPrive();
+}
+function choisirPersonne(i){
+ let p=personnes[i];
+ mettreDansPrive(p);
+ ouvrirChat(p.nom);
 }
 
-function verifierContact(dansGroupe){
- let nom=prompt('Nom du contact');
- if(!nom)return;
- let numero=prompt('Numéro du contact');
- if(!numero)return;
+function ouvrirAjout(dansGroupe){
+ ajoutDansGroupe=dansGroupe;
+ document.getElementById('nomContact').value='';
+ document.getElementById('numeroContact').value='';
+ document.getElementById('resultatAjout').innerHTML='';
+ aller('s-ajout');
+}
+function ajouterContact(){
+ let nom=document.getElementById('nomContact').value.trim();
+ let numero=document.getElementById('numeroContact').value.trim();
+ let res=document.getElementById('resultatAjout');
+ if(!nom||!numero){res.innerHTML='Écris le nom et le numéro';return;}
  let cherche=normaliser(numero);
  let trouve=personnes.find(p=>normaliser(p.numero)===cherche);
  if(!trouve){
-  alert('❌ X\n'+numero+' n\'est pas dans URTIN.\nImpossible de l\'enregistrer.');
+  res.innerHTML='❌ X<br>'+numero+' n\'est pas dans URTIN.<br>Impossible de l\'enregistrer.';
   return;
  }
- alert('✅ '+trouve.nom+' est dans URTIN.\nNuméro coché : '+trouve.numero);
- if(dansGroupe){
-  afficherAjout();
-  document.querySelectorAll('#listeAjout .check').forEach(c=>{
-   if(normaliser(personnes[c.value].numero)===cherche)c.checked=true;
-  });
- }else afficherMonde();
+ res.innerHTML='✅ '+trouve.nom+' est dans URTIN.';
+ mettreDansPrive(trouve);
+ setTimeout(()=>{
+  if(ajoutDansGroupe){
+   afficherAjout();allerSans('s-groupe');
+   document.querySelectorAll('#listeAjout .check').forEach(c=>{
+    if(normaliser(mesContacts[c.value].numero)===cherche)c.checked=true;
+   });
+  }else onglet('prive');
+ },900);
 }
 
 function afficherAjout(){
  document.getElementById('listeAjout').innerHTML=
-  personnes.map((p,i)=>ligne(p,'',`<input type="checkbox" class="check" value="${i}" onclick="event.stopPropagation()">`)).join('')
-  ||'<p class="small">Aucun contact. Ajoute un contact avec le bouton ci-dessus.</p>';
+  mesContacts.map((p,i)=>ligne(p,'',`<input type="checkbox" class="check" value="${i}" onclick="event.stopPropagation()">`)).join('')
+  ||'<p class="small">Aucun contact privé. Ajoute d\'abord un contact avec le bouton ci-dessus.</p>';
 }
 function ouvrirGroupe(){afficherAjout();aller('s-groupe');}
 async function creerGroupe(){
  let nom=document.getElementById('nomGroupe').value.trim();
  let code=lireCode('codeGroupe');
- let ajoutes=[...document.querySelectorAll('#listeAjout .check:checked')].map(c=>personnes[c.value].nom);
+ let ajoutes=[...document.querySelectorAll('#listeAjout .check:checked')].map(c=>mesContacts[c.value].nom);
  if(!nom)return alert('Écris le nom du groupe');
  if(code.length<4)return alert('Écris le code secret : 4 chiffres ou lettres');
  let g={nom,code,photo:photoGroupeData,membres:ajoutes};
