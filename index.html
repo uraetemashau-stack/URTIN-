@@ -17,10 +17,8 @@ h2{text-align:center}
 .photo img{width:100%;height:100%;object-fit:cover}
 label{font-weight:bold;display:block;margin:18px 0 8px}
 input[type=text],input[type=tel]{width:100%;padding:15px;border:2px solid #ddd;border-radius:14px;font-size:17px;outline:none;margin-top:8px}
-input:focus{border-color:#7c3aed}
 .codes{display:flex;gap:12px;justify-content:center;margin-top:10px}
 .codes input{width:62px;height:62px;padding:0;text-align:center;font-size:26px;font-weight:bold;border:2px solid #ddd;border-radius:14px;outline:none}
-.codes input:focus{border-color:#7c3aed}
 button{width:100%;padding:16px;margin-top:18px;background:#7c3aed;color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:bold;cursor:pointer}
 .rouge{background:#dc2626}
 .blanc{background:#fff;color:#7c3aed;border:2px solid #7c3aed}
@@ -42,122 +40,127 @@ button{width:100%;padding:16px;margin-top:18px;background:#7c3aed;color:#fff;bor
 </style>
 </head>
 <body>
-
 <div class="page" id="page-inscription">
-  <h1>URTIN</h1>
-  <h2>Créer ton compte</h2>
-  <div class="photo" id="photoBox">📷</div>
-  <input type="file" id="photoInput" accept="image/*" class="hidden">
-  <p style="text-align:center" class="small">Choisir ta photo</p>
-  <label>Ton nom</label>
-  <input type="text" id="nom" placeholder="Écris ton nom">
-  <label>Ton numéro</label>
-  <input type="tel" id="numero" placeholder="+243 ...">
-  <label style="text-align:center">Ton code secret</label>
-  <div class="codes" id="codesInscription">
-    <input type="tel" maxlength="1" inputmode="numeric">
-    <input type="tel" maxlength="1" inputmode="numeric">
-    <input type="tel" maxlength="1" inputmode="numeric">
-    <input type="tel" maxlength="1" inputmode="numeric">
-  </div>
-  <button id="btn">S'ENREGISTRER</button>
-  <button class="blanc hidden" id="retourApp">RETOUR À L'APPLICATION</button>
+<h1>URTIN</h1>
+<h2>Créer ton compte</h2>
+<div class="photo" id="photoBox">📷</div>
+<input type="file" id="photoInput" accept="image/*" class="hidden">
+<p style="text-align:center" class="small">Choisir ta photo</p>
+<label>Ton nom</label>
+<input type="text" id="nom" placeholder="Écris ton nom">
+<label>Ton numéro</label>
+<input type="tel" id="numero" placeholder="+243 ...">
+<label style="text-align:center">Ton code secret</label>
+<div class="codes" id="codesInscription">
+<input type="tel" maxlength="1" inputmode="numeric">
+<input type="tel" maxlength="1" inputmode="numeric">
+<input type="tel" maxlength="1" inputmode="numeric">
+<input type="tel" maxlength="1" inputmode="numeric">
 </div>
-
-<div class="page hidden" id="page-app">
-  <h1>URTIN</h1>
-  <div class="onglets">
-    <div id="onglet-accueil" class="actif">Tout le monde</div>
-    <div id="onglet-privee">Privée</div>
-    <div id="onglet-groupe">Groupe</div>
-    <div id="onglet-profil">Profil</div>
-  </div>
-
-  <div id="section-accueil">
-    <h2>Tout le monde</h2>
-    <input type="text" id="recherche" placeholder="🔎 Rechercher un nom">
-    <div id="liste"></div>
-  </div>
-
-  <div id="section-privee" class="hidden">
-    <h2>Discussion Privée</h2>
-    <div id="listePrivee"></div>
-    <div id="chatPrive"></div>
-    <input type="text" id="textePrive" placeholder="Écris ton message privé">
-    <button id="envoyerPrive">ENVOYER EN PRIVÉ</button>
-  </div>
-
-  <div id="section-groupe" class="hidden">
-    <h2>Groupes</h2>
-    <div class="carte">
-      <h2>Créer un groupe</h2>
-      <label>Nom du groupe</label>
-      <input type="text" id="nomGroupe" placeholder="Exemple : Famille">
-      <label style="text-align:center">Crée le code secret du groupe</label>
-      <p class="small" style="text-align:center">Seules les personnes qui connaissent ce code pourront entrer.</p>
-      <div class="codes" id="codesGroupe">
-        <input type="tel" maxlength="1" inputmode="numeric">
-        <input type="tel" maxlength="1" inputmode="numeric">
-        <input type="tel" maxlength="1" inputmode="numeric">
-        <input type="tel" maxlength="1" inputmode="numeric">
-      </div>
-
-      <button class="blanc" id="ouvrirContacts">👥 AJOUTER DES CONTACTS</button>
-      <p class="small" id="contactsChoisis" style="text-align:center">Aucun contact ajouté</p>
-
-      <div class="hidden" id="zoneContacts">
-        <h2>Contacts à ajouter</h2>
-        <div id="listeContacts"></div>
-        <label>Ajouter un nouveau contact</label>
-        <input type="text" id="nomContact" placeholder="Nom du contact">
-        <input type="tel" id="numeroContact" placeholder="Numéro +243 ...">
-        <button class="blanc" id="ajouterContact">AJOUTER CE CONTACT</button>
-        <button id="validerContacts">VALIDER LES CONTACTS</button>
-      </div>
-
-      <button id="creerGroupe">CRÉER LE GROUPE</button>
-    </div>
-
-    <h2>Mes groupes</h2>
-    <div id="listeGroupes"></div>
-
-    <div class="carte hidden" id="zoneCodeGroupe">
-      <h2 id="titreGroupeVerrouille">Groupe verrouillé 🔒</h2>
-      <p class="small" style="text-align:center">Tape le code secret du groupe pour entrer.</p>
-      <div class="codes" id="codesEntrerGroupe">
-        <input type="tel" maxlength="1" inputmode="numeric">
-        <input type="tel" maxlength="1" inputmode="numeric">
-        <input type="tel" maxlength="1" inputmode="numeric">
-        <input type="tel" maxlength="1" inputmode="numeric">
-      </div>
-      <button id="entrerGroupe">ENTRER DANS LE GROUPE</button>
-    </div>
-
-    <div class="hidden" id="zoneChatGroupe">
-      <h2 id="titreGroupeOuvert"></h2>
-      <p class="small" id="membresGroupe" style="text-align:center"></p>
-      <div id="chatGroupe"></div>
-      <input type="text" id="texteGroupe" placeholder="Écris dans le groupe">
-      <button id="envoyerGroupe">ENVOYER AU GROUPE</button>
-    </div>
-  </div>
-
-  <div id="section-profil" class="hidden">
-    <h2>Mon profil</h2>
-    <div id="profil"></div>
-    <button class="blanc" id="allerInscription">PAGE D'INSCRIPTION</button>
-    <button class="rouge" id="deconnexion">DÉCONNEXION</button>
-  </div>
+<label style="text-align:center">🔒 Code secret de la page Privée</label>
+<p class="small" style="text-align:center">Ce code va protéger tes discussions privées.</p>
+<div class="codes" id="codesPriveeInscription">
+<input type="tel" maxlength="1" inputmode="numeric">
+<input type="tel" maxlength="1" inputmode="numeric">
+<input type="tel" maxlength="1" inputmode="numeric">
+<input type="tel" maxlength="1" inputmode="numeric">
 </div>
-
+<button id="btn">S'ENREGISTRER</button>
+<button class="blanc hidden" id="retourApp">RETOUR À L'APPLICATION</button>
+</div><div class="page hidden" id="page-app">
+<h1>URTIN</h1>
+<div class="onglets">
+<div id="onglet-accueil" class="actif">Tout le monde</div>
+<div id="onglet-privee">Privée</div>
+<div id="onglet-groupe">Groupe</div>
+<div id="onglet-profil">Profil</div>
+</div>
+<div id="section-accueil">
+<h2>Tout le monde</h2>
+<input type="text" id="recherche" placeholder="🔎 Rechercher un nom">
+<div id="liste"></div>
+</div>
+<div id="section-privee" class="hidden">
+<h2>Discussion Privée</h2>
+<div class="carte" id="zoneCodePrivee">
+<h2>Page Privée verrouillée 🔒</h2>
+<p class="small" style="text-align:center">Tape le code secret de la page Privée, celui que tu as créé à l'inscription.</p>
+<div class="codes" id="codesEntrerPrivee">
+<input type="tel" maxlength="1" inputmode="numeric">
+<input type="tel" maxlength="1" inputmode="numeric">
+<input type="tel" maxlength="1" inputmode="numeric">
+<input type="tel" maxlength="1" inputmode="numeric">
+</div>
+<button id="entrerPrivee">OUVRIR LA PAGE PRIVÉE</button>
+</div>
+<div class="hidden" id="zoneChatPrive">
+<div id="listePrivee"></div>
+<div id="chatPrive"></div>
+<input type="text" id="textePrive" placeholder="Écris ton message privé">
+<button id="envoyerPrive">ENVOYER EN PRIVÉ</button>
+</div>
+</div>
+<div id="section-groupe" class="hidden">
+<h2>Groupes</h2>
+<div class="carte">
+<h2>Créer un groupe</h2>
+<label>Nom du groupe</label>
+<input type="text" id="nomGroupe" placeholder="Exemple : Famille">
+<label style="text-align:center">Crée le code secret du groupe</label>
+<p class="small" style="text-align:center">Seules les personnes qui connaissent ce code pourront entrer.</p>
+<div class="codes" id="codesGroupe">
+<input type="tel" maxlength="1" inputmode="numeric">
+<input type="tel" maxlength="1" inputmode="numeric">
+<input type="tel" maxlength="1" inputmode="numeric">
+<input type="tel" maxlength="1" inputmode="numeric">
+</div>
+<button class="blanc" id="ouvrirContacts">👥 AJOUTER DES CONTACTS</button>
+<p class="small" id="contactsChoisis" style="text-align:center">Aucun contact ajouté</p>
+<div class="hidden" id="zoneContacts">
+<h2>Contacts à ajouter</h2>
+<div id="listeContacts"></div>
+<label>Ajouter un nouveau contact</label>
+<input type="text" id="nomContact" placeholder="Nom du contact">
+<input type="tel" id="numeroContact" placeholder="Numéro +243 ...">
+<button class="blanc" id="ajouterContact">AJOUTER CE CONTACT</button>
+<button id="validerContacts">VALIDER LES CONTACTS</button>
+</div>
+<button id="creerGroupe">CRÉER LE GROUPE</button>
+</div>
+<h2>Mes groupes</h2>
+<div id="listeGroupes"></div>
+<div class="carte hidden" id="zoneCodeGroupe">
+<h2 id="titreGroupeVerrouille">Groupe verrouillé 🔒</h2>
+<p class="small" style="text-align:center">Tape le code secret du groupe pour entrer.</p>
+<div class="codes" id="codesEntrerGroupe">
+<input type="tel" maxlength="1" inputmode="numeric">
+<input type="tel" maxlength="1" inputmode="numeric">
+<input type="tel" maxlength="1" inputmode="numeric">
+<input type="tel" maxlength="1" inputmode="numeric">
+</div>
+<button id="entrerGroupe">ENTRER DANS LE GROUPE</button>
+</div>
+<div class="hidden" id="zoneChatGroupe">
+<h2 id="titreGroupeOuvert"></h2>
+<p class="small" id="membresGroupe" style="text-align:center"></p>
+<div id="chatGroupe"></div>
+<input type="text" id="texteGroupe" placeholder="Écris dans le groupe">
+<button id="envoyerGroupe">ENVOYER AU GROUPE</button>
+</div>
+</div>
+<div id="section-profil" class="hidden">
+<h2>Mon profil</h2>
+<div id="profil"></div>
+<button class="blanc" id="allerInscription">PAGE D'INSCRIPTION</button>
+<button class="rouge" id="deconnexion">DÉCONNEXION</button>
+</div>
+</div>
 <div class="nav hidden" id="nav">
-  <div id="nav-accueil" class="actif"><span>🏠</span>Tout le monde</div>
-  <div id="nav-privee"><span>🔒</span>Privée</div>
-  <div id="nav-groupe"><span>👥</span>Groupe</div>
-  <div id="nav-profil"><span>👤</span>Profil</div>
-</div>
-
-<script>
+<div id="nav-accueil" class="actif"><span>🏠</span>Tout le monde</div>
+<div id="nav-privee"><span>🔒</span>Privée</div>
+<div id="nav-groupe"><span>👥</span>Groupe</div>
+<div id="nav-profil"><span>👤</span>Profil</div>
+</div><script>
 let photoData = "";
 let utilisateur = null;
 let groupes = [];
@@ -166,7 +169,6 @@ let groupeChoisi = null;
 try { utilisateur = JSON.parse(localStorage.getItem('urtin_user')); } catch(e) {}
 try { groupes = JSON.parse(localStorage.getItem('urtin_groupes2')) || []; } catch(e) {}
 try { contacts = JSON.parse(localStorage.getItem('urtin_contacts')) || []; } catch(e) {}
-
 const photoBox = document.getElementById('photoBox');
 const photoInput = document.getElementById('photoInput');
 photoBox.onclick = () => photoInput.click();
@@ -177,7 +179,6 @@ photoInput.onchange = () => {
   reader.onload = e => { photoData = e.target.result; photoBox.innerHTML = '<img src="' + photoData + '">'; };
   reader.readAsDataURL(file);
 };
-
 function activerCodes(id) {
   const boxes = [...document.querySelectorAll('#' + id + ' input')];
   boxes.forEach((box, i) => {
@@ -192,17 +193,22 @@ function activerCodes(id) {
   return boxes;
 }
 const boxesInscription = activerCodes('codesInscription');
+const boxesPriveeInscription = activerCodes('codesPriveeInscription');
+const boxesEntrerPrivee = activerCodes('codesEntrerPrivee');
 const boxesGroupe = activerCodes('codesGroupe');
 const boxesEntrer = activerCodes('codesEntrerGroupe');
-
 function afficherSection(nom) {
   ['accueil','privee','groupe','profil'].forEach(p => {
     document.getElementById('section-' + p).classList.toggle('hidden', p !== nom);
     document.getElementById('onglet-' + p).classList.toggle('actif', p === nom);
     document.getElementById('nav-' + p).classList.toggle('actif', p === nom);
   });
+  if (nom === 'privee') {
+    document.getElementById('zoneCodePrivee').classList.remove('hidden');
+    document.getElementById('zoneChatPrive').classList.add('hidden');
+    boxesEntrerPrivee.forEach(b => b.value = '');
+  }
 }
-
 function carte(titre, sousTitre, photo, clic, icone) {
   const div = document.createElement('div');
   div.className = 'user';
@@ -218,108 +224,58 @@ function carte(titre, sousTitre, photo, clic, icone) {
   if (clic) div.onclick = clic;
   return div;
 }
-
 function contactsSelectionnes() {
   return [...document.querySelectorAll('.contact input:checked')].map(c => c.value);
 }
-
 function afficherContacts() {
   const liste = document.getElementById('listeContacts');
   liste.innerHTML = '';
   const tous = [];
   if (utilisateur) tous.push({nom: utilisateur.nom, numero: utilisateur.numero});
   contacts.forEach(c => tous.push(c));
-  if (tous.length === 0) {
-    liste.innerHTML = '<p class="small" style="text-align:center">Aucun contact. Ajoute un contact en bas.</p>';
-  }
+  if (tous.length === 0) liste.innerHTML = '<p class="small" style="text-align:center">Aucun contact. Ajoute un contact en bas.</p>';
   tous.forEach(c => {
     const div = document.createElement('label');
     div.className = 'contact';
     const check = document.createElement('input');
-    check.type = 'checkbox';
-    check.value = c.nom;
+    check.type = 'checkbox'; check.value = c.nom;
     const texte = document.createElement('div');
-    const b = document.createElement('b'); b.textContent = c.nom;
-    const s = document.createElement('div'); s.className = 'small'; s.textContent = c.numero || '';
-    texte.appendChild(b); texte.appendChild(s);
-    div.appendChild(check); div.appendChild(texte);
-    liste.appendChild(div);
-  });
-}
-
-function afficherGroupes() {
-  const liste = document.getElementById('listeGroupes');
-  liste.innerHTML = '';
-  if (groupes.length === 0) {
-    liste.innerHTML = '<p class="small" style="text-align:center">Aucun groupe. Crée ton premier groupe avec son code secret.</p>';
-  }
-  groupes.forEach(g => {
-    const membres = g.membres && g.membres.length ? g.membres.join(', ') : 'Aucun membre';
-    liste.appendChild(carte(g.nom, '🔒 ' + membres, '', () => {
-      groupeChoisi = g;
-      document.getElementById('titreGroupeVerrouille').textContent = g.nom + ' 🔒';
-      document.getElementById('zoneCodeGroupe').classList.remove('hidden');
-      document.getElementById('zoneChatGroupe').classList.add('hidden');
-      boxesEntrer.forEach(b => b.value = '');
-      boxesEntrer[0].focus();
-    }, '👥'));
-  });
-}
-
-function ouvrirApp() {
-  document.getElementById('page-inscription').classList.add('hidden');
-  document.getElementById('page-app').classList.remove('hidden');
-  document.getElementById('nav').classList.remove('hidden');
-  const liste = document.getElementById('liste');
-  liste.innerHTML = '';
-  const c = carte(utilisateur.nom, utilisateur.numero, utilisateur.photoData, () => afficherSection('privee'));
-  const enLigne = document.createElement('div');
-  enLigne.className = 'vert'; enLigne.textContent = '● En ligne';
-  c.lastChild.appendChild(enLigne);
-  liste.appendChild(c);
-  const listePrivee = document.getElementById('listePrivee');
-  listePrivee.innerHTML = '';
-  listePrivee.appendChild(carte(utilisateur.nom, 'Discussion privée', utilisateur.photoData));
-  const profil = document.getElementById('profil');
-  profil.innerHTML = '';
-  profil.appendChild(carte(utilisateur.nom, utilisateur.numero, utilisateur.photoData));
-  afficherContacts();
-  afficherGroupes();
-  afficherSection('accueil');
-}
-
-document.getElementById('recherche').addEventListener('input', e => {
+    const b = documentdocument.getElementById('recherche').addEventListener('input', e => {
   const mot = e.target.value.toLowerCase();
   document.querySelectorAll('#liste .user').forEach(u => {
     u.style.display = u.textContent.toLowerCase().includes(mot) ? 'flex' : 'none';
   });
 });
-
 document.getElementById('btn').onclick = () => {
   const nom = document.getElementById('nom').value.trim();
   const numero = document.getElementById('numero').value.trim();
   const code = boxesInscription.map(b => b.value).join('');
-  if (!nom || !numero || code.length < 4) { alert('Remplis ton nom, ton numéro et les 4 chiffres du code.'); return; }
-  utilisateur = {nom, numero, code, photoData};
+  const codePrivee = boxesPriveeInscription.map(b => b.value).join('');
+  if (!nom || !numero || code.length < 4) { alert('Remplis ton nom, ton numéro et les 4 chiffres du code secret.'); return; }
+  if (codePrivee.length < 4) { alert('Crée aussi le code secret de la page Privée : 4 chiffres.'); return; }
+  utilisateur = {nom, numero, code, codePrivee, photoData};
   try { localStorage.setItem('urtin_user', JSON.stringify(utilisateur)); } catch(e) {}
   ouvrirApp();
 };
-
+document.getElementById('entrerPrivee').onclick = () => {
+  const code = boxesEntrerPrivee.map(b => b.value).join('');
+  const bonCode = utilisateur && (utilisateur.codePrivee || utilisateur.code);
+  if (code !== bonCode) { alert('Code secret de la page Privée incorrect.'); return; }
+  document.getElementById('zoneCodePrivee').classList.add('hidden');
+  document.getElementById('zoneChatPrive').classList.remove('hidden');
+};
 document.getElementById('ouvrirContacts').onclick = async () => {
   document.getElementById('zoneContacts').classList.remove('hidden');
   afficherContacts();
   if (navigator.contacts && navigator.contacts.select) {
     try {
       const choisis = await navigator.contacts.select(['name','tel'], {multiple: true});
-      choisis.forEach(c => {
-        contacts.push({nom: (c.name && c.name[0]) || 'Contact', numero: (c.tel && c.tel[0]) || ''});
-      });
+      choisis.forEach(c => contacts.push({nom: (c.name && c.name[0]) || 'Contact', numero: (c.tel && c.tel[0]) || ''}));
       try { localStorage.setItem('urtin_contacts', JSON.stringify(contacts)); } catch(e) {}
       afficherContacts();
     } catch(e) {}
   }
 };
-
 document.getElementById('ajouterContact').onclick = () => {
   const nom = document.getElementById('nomContact').value.trim();
   const numero = document.getElementById('numeroContact').value.trim();
@@ -330,14 +286,11 @@ document.getElementById('ajouterContact').onclick = () => {
   document.getElementById('numeroContact').value = '';
   afficherContacts();
 };
-
 document.getElementById('validerContacts').onclick = () => {
   const choisis = contactsSelectionnes();
-  document.getElementById('contactsChoisis').textContent =
-    choisis.length ? 'Contacts ajoutés : ' + choisis.join(', ') : 'Aucun contact ajouté';
+  document.getElementById('contactsChoisis').textContent = choisis.length ? 'Contacts ajoutés : ' + choisis.join(', ') : 'Aucun contact ajouté';
   document.getElementById('zoneContacts').classList.add('hidden');
 };
-
 document.getElementById('creerGroupe').onclick = () => {
   const nom = document.getElementById('nomGroupe').value.trim();
   const code = boxesGroupe.map(b => b.value).join('');
@@ -352,7 +305,6 @@ document.getElementById('creerGroupe').onclick = () => {
   afficherGroupes();
   alert('Groupe créé. Garde bien son code secret : ' + code);
 };
-
 document.getElementById('entrerGroupe').onclick = () => {
   const code = boxesEntrer.map(b => b.value).join('');
   if (!groupeChoisi) return;
@@ -360,36 +312,28 @@ document.getElementById('entrerGroupe').onclick = () => {
   document.getElementById('zoneCodeGroupe').classList.add('hidden');
   document.getElementById('zoneChatGroupe').classList.remove('hidden');
   document.getElementById('titreGroupeOuvert').textContent = groupeChoisi.nom;
-  document.getElementById('membresGroupe').textContent =
-    groupeChoisi.membres && groupeChoisi.membres.length ? 'Membres : ' + groupeChoisi.membres.join(', ') : '';
-};
-
-document.getElementById('allerInscription').onclick = () => {
+  document.getElementById('membresGroupe').textContent = groupeChoisi.membres && groupeChoisi.membres.length ? 'Membres : ' + groupeChoisi.membres.join(', ') : '';
+};document.getElementById('allerInscription').onclick = () => {
   document.getElementById('page-app').classList.add('hidden');
   document.getElementById('nav').classList.add('hidden');
   document.getElementById('page-inscription').classList.remove('hidden');
   document.getElementById('retourApp').classList.remove('hidden');
 };
-
-document.getElementById('retourApp').onclick = () => {
-  if (utilisateur && utilisateur.nom) ouvrirApp();
-};
-
+document.getElementById('retourApp').onclick = () => { if (utilisateur && utilisateur.nom) ouvrirApp(); };
 document.getElementById('deconnexion').onclick = () => {
   localStorage.removeItem('urtin_user');
   utilisateur = null;
   boxesInscription.forEach(b => b.value = '');
+  boxesPriveeInscription.forEach(b => b.value = '');
   document.getElementById('page-app').classList.add('hidden');
   document.getElementById('nav').classList.add('hidden');
   document.getElementById('page-inscription').classList.remove('hidden');
   document.getElementById('retourApp').classList.add('hidden');
 };
-
 ['accueil','privee','groupe','profil'].forEach(p => {
   document.getElementById('onglet-' + p).onclick = () => afficherSection(p);
   document.getElementById('nav-' + p).onclick = () => afficherSection(p);
 });
-
 function envoyer(idTexte, idChat) {
   const texte = document.getElementById(idTexte);
   if (!texte.value.trim()) return;
@@ -401,7 +345,6 @@ function envoyer(idTexte, idChat) {
 }
 document.getElementById('envoyerPrive').onclick = () => envoyer('textePrive','chatPrive');
 document.getElementById('envoyerGroupe').onclick = () => envoyer('texteGroupe','chatGroupe');
-
 if (utilisateur && utilisateur.nom) ouvrirApp();
 </script>
 </body>
