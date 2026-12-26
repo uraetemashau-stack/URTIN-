@@ -346,6 +346,87 @@ function envoyer(idTexte, idChat) {
 document.getElementById('envoyerPrive').onclick = () => envoyer('textePrive','chatPrive');
 document.getElementById('envoyerGroupe').onclick = () => envoyer('texteGroupe','chatGroupe');
 if (utilisateur && utilisateur.nom) ouvrirApp();
+</script><script>
+(function(){
+document.querySelectorAll("label").forEach(function(l){if(l.textContent.trim()==="Ton code secret")l.textContent="Mot de passe";});
+var photo2="";
+var user2=null;try{user2=JSON.parse(localStorage.getItem("urtin_user"));}catch(e){}
+var groupes2=[];try{groupes2=JSON.parse(localStorage.getItem("urtin_groupes2"))||[];}catch(e){}
+var contacts2=[];try{contacts2=JSON.parse(localStorage.getItem("urtin_contacts"))||[];}catch(e){}
+var groupe2=null;
+function el(id){return document.getElementById(id);}
+el("photoBox").onclick=function(){el("photoInput").click();};
+el("photoInput").onchange=function(){var f=el("photoInput").files[0];if(!f)return;var r=new FileReader();r.onload=function(e){photo2=e.target.result;el("photoBox").innerHTML="<img src=\""+photo2+"\">";};r.readAsDataURL(f);};
+document.querySelectorAll(".codes").forEach(function(zone){
+var boxes=[].slice.call(zone.querySelectorAll("input"));
+boxes.forEach(function(box,i){
+box.addEventListener("input",function(){box.value=box.value.replace(/[^0-9]/g,"").slice(-1);if(box.value&&i<boxes.length-1)boxes[i+1].focus();});
+box.addEventListener("keydown",function(e){if(e.key==="Backspace"&&!box.value&&i>0)boxes[i-1].focus();});
+});});
+function codeDe(id){return [].slice.call(el(id).querySelectorAll("input")).map(function(b){return b.value;}).join("");}
+function vider(id){el(id).querySelectorAll("input").forEach(function(b){b.value="";});}
+function section(nom){
+["accueil","privee","groupe","profil"].forEach(function(p){
+el("section-"+p).classList.toggle("hidden",p!==nom);
+el("onglet-"+p).classList.toggle("actif",p===nom);
+el("nav-"+p).classList.toggle("actif",p===nom);});
+if(nom==="privee"){el("zoneCodePrivee").classList.remove("hidden");el("zoneChatPrive").classList.add("hidden");vider("codesEntrerPrivee");}}
+function carte(titre,sous,photo,icone){
+var d=document.createElement("div");d.className="user";
+if(photo){var im=document.createElement("img");im.src=photo;d.appendChild(im);}
+else{var av=document.createElement("div");av.className="avatar";av.textContent=icone||"👤";d.appendChild(av);}
+var infos=document.createElement("div");var b=document.createElement("b");b.textContent=titre;
+var s=document.createElement("div");s.className="small";s.textContent=sous;
+infos.appendChild(b);infos.appendChild(s);d.appendChild(infos);return d;}function afficherContacts2(){
+var liste=el("listeContacts");liste.innerHTML="";
+var tous=[];if(user2)tous.push({nom:user2.nom,numero:user2.numero});
+contacts2.forEach(function(c){tous.push(c);});
+tous.forEach(function(c){
+var d=document.createElement("label");d.className="contact";
+var check=document.createElement("input");check.type="checkbox";check.value=c.nom;
+var t=document.createElement("div");var b=document.createElement("b");b.textContent=c.nom;
+var s=document.createElement("div");s.className="small";s.textContent=c.numero||"";
+t.appendChild(b);t.appendChild(s);d.appendChild(check);d.appendChild(t);liste.appendChild(d);});}
+function afficherGroupes2(){
+var liste=el("listeGroupes");liste.innerHTML="";
+if(groupes2.length===0)liste.innerHTML="<p class=\"small\" style=\"textfunction selectionnes(){return [].slice.call(document.querySelectorAll(".contact input:checked")).map(function(c){return c.value;});}
+el("ouvrirContacts").onclick=function(){el("zoneContacts").classList.remove("hidden");afficherContacts2();};
+el("ajouterContact").onclick=function(){
+var nom=el("nomContact").value.trim();var numero=el("numeroContact").value.trim();
+if(!nom){alert("Écris le nom du contact.");return;}
+contacts2.push({nom:nom,numero:numero});
+try{localStorage.setItem("urtin_contacts",JSON.stringify(contacts2));}catch(e){}
+el("nomContact").value="";el("numeroContact").value="";afficherContacts2();};
+el("validerContacts").onclick=function(){
+var choisis=selectionnes();
+el("contactsChoisis").textContent=choisis.length?"Contacts ajoutés : "+choisis.join(", "):"Aucun contact ajouté";
+el("zoneContacts").classList.add("hidden");};
+el("creerGroupe").onclick=function(){
+var nom=el("nomGroupe").value.trim();var code=codeDe("codesGroupe");
+if(!nom){alert("Écris le nom du groupe.");return;}
+if(code.length<4){alert("Crée le code secret du groupe : 4 chiffres.");return;}
+groupes2.push({nom:nom,code:code,membres:selectionnes()});
+try{localStorage.setItem("urtin_groupes2",JSON.stringify(groupes2));}catch(e){}
+el("nomGroupe").value="";vider("codesGroupe");
+el("contactsChoisis").textContent="Aucun contact ajouté";
+afficherGroupes2();alert("Groupe créé. Garde bien son code secret : "+code);};
+el("entrerGroupe").onclick=function(){
+if(!groupe2)return;
+if(codeDe("codesEntrerGroupe")!==groupe2.code){alert("Code secret incorrect.");return;}
+el("zoneCodeGroupe").classList.add("hidden");el("zoneChatGroupe").classList.remove("hidden");
+el("titreGroupeOuvert").textContent=groupe2.nom;
+el("membresGroupe").textContent=groupe2.membres&&groupe2.membres.length?"Membres : "+groupe2.membres.join(", "):"";};
+el("allerInscription").onclick=function(){
+el("page-app").classList.add("hidden");el("nav").classList.add("hidden");
+el("page-inscription").classList.remove("hidden");el("retourApp").classList.remove("hidden");};
+el("retourApp").onclick=function(){if(user2&&user2.nom)ouvrirApp2();};
+el("deconnexion").onclick=function(){
+localStorage.removeItem("urtin_user");user2=null;
+vider("codesInscription");vider("codesPriveeInscription");
+el("page-app").classList.add("hidden");el("nav").classList.add("hidden");
+el("page-inscription").classList.remove("hidden");el("retourApp").classList.add("hidden");};
+if(user2&&user2.nom)ouvrirApp2();
+})();
 </script>
 </body>
 </html>
