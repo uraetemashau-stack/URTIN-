@@ -412,5 +412,36 @@ btnContact.onclick=async function(){
 };
 document.getElementById('s-monde').prepend(btnContact);
 </script>
-</body>
+</body><script>
+function normaliser(n){return (n||'').replace(/\D/g,'').slice(-9);}
+async function verifierContact(dansGroupe){
+ let nom=prompt('Nom du contact');
+ if(!nom)return;
+ let numero=prompt('Numéro du contact');
+ if(!numero)return;
+ let cherche=normaliser(numero);
+ let trouve=personnes.find(p=>normaliser(p.numero)===cherche);
+ if(!trouve){
+  alert('❌ X\n'+numero+' n\'est pas dans URTIN.\nImpossible de l\'enregistrer.');
+  return;
+ }
+ alert('✅ '+trouve.nom+' est dans URTIN.\nNuméro coché : '+trouve.numero);
+ if(dansGroupe){
+  ouvrirGroupe();
+  setTimeout(()=>{
+   document.querySelectorAll('#listeAjout .check').forEach(c=>{
+    if(normaliser(personnes[c.value].numero)===cherche)c.checked=true;
+   });
+  },100);
+ }else{
+  afficherMonde();
+ }
+}
+document.querySelectorAll('button').forEach(b=>{
+ if(b.textContent.includes('Ajouter un contact ici'))
+  b.onclick=()=>verifierContact(true);
+ else if(b.textContent.includes('Ajouter un contact'))
+  b.onclick=()=>verifierContact(false);
+});
+</script>
 </html>
