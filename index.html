@@ -393,6 +393,24 @@ function inscrire(){
  aller('s-confirm');
  document.querySelector('#s-confirm .codes input').focus();
 }
+</script><script>
+let btnContact=document.createElement('button');
+btnContact.className='btn';
+btnContact.textContent='➕ Ajouter un contact';
+btnContact.style.margin='16px';
+btnContact.style.width='calc(100% - 32px)';
+btnContact.onclick=async function(){
+ let nom=prompt('Nom du contact');
+ if(!nom)return;
+ let numero=prompt('Numéro du contact');
+ if(!numero)return;
+ let contact={nom:nom.trim(),numero:numero.trim(),photo:''};
+ personnes.push(contact);
+ afficherMonde();
+ if(window.sauverUtilisateur)await window.sauverUtilisateur(contact);
+ alert('Contact ajouté : '+contact.nom);
+};
+document.getElementById('s-monde').prepend(btnContact);
 </script>
 </body>
 </html>
