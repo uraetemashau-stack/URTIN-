@@ -2,91 +2,89 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>URTIN - Messager</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>URTIN</title>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
-window.OneSignalDeferred = window.OneSignalDeferred || [];
-OneSignalDeferred.push(async function(OneSignal) {
-  await OneSignal.init({
-    appId: "7a915e2e-a0b8-4a1c-b332-56de01e1fac1",
-  });
+window.OneSignalDeferred=window.OneSignalDeferred||[];
+OneSignalDeferred.push(async function(OneSignal){
+ await OneSignal.init({appId:"TON-ONESIGNAL-APP-ID"});
 });
 </script>
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
-body{background:#ddd;display:flex;justify-content:center}
-#app{width:100%;max-width:430px;height:100vh;background:#fff;display:flex;flex-direction:column;position:relative;overflow:hidden}
-header{background:#000;color:#fff;padding:14px;font-size:20px;font-weight:bold;display:flex;align-items:center;gap:10px}
-header .sp{flex:1}
-.icon{background:none;border:none;color:#fff;font-size:22px;cursor:pointer}
-.screen{display:none;flex:1;flex-direction:column;overflow-y:auto;padding:20px}
-.screen.on{display:flex}
-h2{margin-bottom:18px}
-input[type=text],input[type=tel]{width:100%;padding:14px;border:1px solid #bbb;border-radius:10px;margin-bottom:14px;font-size:16px}
-.btn{background:#7b2ff7;color:#fff;border:none;width:100%;padding:15px;border-radius:10px;font-size:17px;font-weight:bold;cursor:pointer}
-.btn2{background:#fff;color:#7b2ff7;border:2px solid #7b2ff7}
-.codes{display:flex;gap:12px;justify-content:center;margin:25px 0}
-.codes input{width:58px;height:65px;text-align:center;font-size:28px;border:2px solid #7b2ff7;border-radius:12px;text-transform:uppercase}
-.tabs{display:flex;border-top:1px solid #ccc}
-.tabs button{flex:1;padding:15px;border:none;background:#fff;font-size:16px;cursor:pointer}
-.tabs button.on{color:#7b2ff7;font-weight:bold;border-top:3px solid #7b2ff7}
-.item{display:flex;align-items:center;gap:14px;padding:14px 4px;border-bottom:1px solid #eee;cursor:pointer}
-.avatar{width:52px;height:52px;border-radius:50%;background:#7b2ff7;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;overflow:hidden}
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f3f0ff}
+#app{max-width:480px;margin:auto;background:#fff;min-height:100vh;position:relative;padding-bottom:70px}
+header{background:#6a1b9a;color:#fff;padding:14px;display:flex;align-items:center;gap:12px}
+header b{font-size:22px;flex:1}
+header button{background:none;border:0;color:#fff;font-size:20px}
+.screen{display:none;padding:20px}
+.screen.on{display:block}
+h2{color:#6a1b9a}
+input[type=text],input[type=tel]{width:100%;padding:14px;margin:8px 0;border:1px solid #ccc;border-radius:12px;font-size:16px}
+.btn{width:100%;padding:14px;margin-top:14px;background:#6a1b9a;color:#fff;border:0;border-radius:12px;font-size:16px}
+.btn2{background:#ede7f6;color:#6a1b9a}
+.small{color:#777;font-size:13px}
+.codes{display:flex;gap:10px;margin:16px 0}
+.codes input{width:56px;height:56px;text-align:center;font-size:24px;border:2px solid #6a1b9a;border-radius:12px;text-transform:uppercase}
+.item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #eee;cursor:pointer}
+.avatar{width:52px;height:52px;border-radius:50%;background:#ede7f6;display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;flex-shrink:0}
 .avatar img{width:100%;height:100%;object-fit:cover}
-#pencil{position:absolute;right:20px;bottom:85px;width:60px;height:60px;border-radius:50%;background:#7b2ff7;color:#fff;border:none;font-size:26px;cursor:pointer;box-shadow:0 4px 12px #999}
-#menu,#attach{display:none;position:absolute;left:15px;right:15px;bottom:160px;background:#fff;border-radius:16px;box-shadow:0 4px 25px #888;padding:10px;z-index:5}
-#menu button{display:block;width:100%;text-align:left;padding:15px;border:none;background:#fff;font-size:17px;cursor:pointer}
-#attach{bottom:80px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;text-align:center;padding:12px}
-.grid div{cursor:pointer;font-size:15px}
-.grid span{display:flex;width:62px;height:62px;margin:0 auto 7px;border-radius:50%;align-items:center;justify-content:center;font-size:28px;color:#fff}
-#messages{flex:1;overflow-y:auto;padding:15px;background:#f3efff;display:flex;flex-direction:column;gap:9px}
-.msg{max-width:78%;padding:11px 14px;border-radius:16px;background:#fff;align-self:flex-start;word-break:break-word}
-.msg.me{background:#7b2ff7;color:#fff;align-self:flex-end}
-.msg img,.msg video{max-width:100%;border-radius:10px}
-#bar{display:none;align-items:center;gap:6px;padding:9px;background:#fff}
-#bar .box{flex:1;display:flex;align-items:center;border:1px solid #ccc;border-radius:25px;padding:0 8px}
-#bar input{flex:1;border:none;outline:none;padding:12px 5px;font-size:16px;min-width:0}
-#bar button{background:none;border:none;font-size:23px;cursor:pointer}
-#send{background:#7b2ff7!important;color:#fff;width:50px;height:50px;border-radius:50%;flex-shrink:0}
-.check{margin-left:auto;width:24px;height:24px;accent-color:#7b2ff7}
-.small{color:#666;font-size:14px;margin-top:5px}
-#gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-#gallery img,#gallery video{width:100%;height:115px;object-fit:cover;cursor:pointer}
-.filter{display:flex;gap:10px;margin-bottom:14px}
-.filter button{flex:1;padding:11px;border-radius:20px;border:1px solid #7b2ff7;background:#fff;color:#7b2ff7;cursor:pointer}
-.filter button.on{background:#7b2ff7;color:#fff}
+.check{width:24px;height:24px;margin-left:auto}
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:flex;background:#fff;border-top:1px solid #ddd}
+.tabs button{flex:1;padding:16px;border:0;background:#fff;font-size:15px}
+.tabs button.on{color:#6a1b9a;font-weight:bold;border-top:3px solid #6a1b9a}
+#pencil{position:fixed;bottom:86px;right:calc(50% - 220px);width:56px;height:56px;border-radius:50%;background:#6a1b9a;color:#fff;border:0;font-size:24px}
+#menu,#attach{display:none;position:fixed;bottom:150px;right:calc(50% - 230px);background:#fff;border-radius:14px;box-shadow:0 4px 20px #0003;padding:8px;z-index:9}
+#menu button{display:block;width:220px;padding:13px;border:0;background:#fff;text-align:left;font-size:16px}
+#attach{left:50%;right:auto;transform:translateX(-50%);bottom:76px;width:94%;max-width:440px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;text-align:center;font-size:13px}
+.grid span{display:flex;width:56px;height:56px;margin:0 auto 6px;border-radius:50%;align-items:center;justify-content:center;font-size:26px;color:#fff}
+#bar{display:none;position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;padding:8px;gap:8px;background:#f3f0ff}
+#bar .box{flex:1;display:flex;align-items:center;background:#fff;border-radius:26px;padding:2px 8px}
+#bar input{flex:1;border:0;outline:0;padding:12px;font-size:16px;min-width:0}
+#bar button{background:none;border:0;font-size:21px}
+#send{width:50px;height:50px;border-radius:50%;background:#6a1b9a!important;color:#fff}
+#messages{padding:16px;display:flex;flex-direction:column;gap:8px}
+.msg{background:#ede7f6;padding:10px 14px;border-radius:16px;max-width:78%;align-self:flex-start;word-break:break-word}
+.msg.me{background:#6a1b9a;color:#fff;align-self:flex-end}
+.msg img,.msg video{max-width:100%;border-radius:12px}
+.filter{display:flex;gap:8px;margin-bottom:12px}
+.filter button{flex:1;padding:11px;border:0;border-radius:20px;background:#ede7f6}
+.filter button.on{background:#6a1b9a;color:#fff}
+#gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#gallery img,#gallery video{width:100%;height:110px;object-fit:cover;border-radius:10px}
 </style>
 </head>
 <body>
 <div id="app">
 <header>
-<button class="icon" id="back" onclick="retour()" style="display:none">←</button>
-<div>URTIN <span style="color:#b388ff">|</span> - Messager</div>
-<div class="sp"></div>
-<button class="icon" id="callBtn" onclick="alert('Appel normal...')" style="display:none">📞</button>
-<button class="icon" id="videoBtn" onclick="alert('Appel vidéo...')" style="display:none">📹</button>
+<button id="back" onclick="retour()" style="display:none">←</button>
+<b>URTIN</b>
+<button id="callBtn" onclick="alert('Appel vocal 📞')" style="display:none">📞</button>
+<button id="videoBtn" onclick="alert('Appel vidéo 📹')" style="display:none">📹</button>
 </header>
 
 <section class="screen on" id="s-inscription">
-<h2>Inscription</h2><div style="text-align:center;margin:20px 0">
+<h2>Inscription</h2>
+<div style="text-align:center;margin:20px 0">
 <div class="avatar" id="apercuProfil" onclick="document.getElementById('photoProfil').click()" style="width:110px;height:110px;font-size:44px;margin:auto">📷</div>
 <p class="small">Touche pour ajouter ta photo de profil</p>
 </div>
 <input type="file" id="photoProfil" accept="image/*" hidden onchange="photoProfilChoisie(event)">
 <input type="text" id="nom" placeholder="Ton nom">
-<input type="tel" id="numero" placeholder="Ton numéro de téléphone">
+<input type="tel" id="numero" placeholder="Ton numéro">
 <button class="btn" onclick="inscrire()">S'inscrire</button>
 <p class="small">Un code de confirmation va t'être envoyé.</p>
 </section>
 
 <section class="screen" id="s-confirm">
 <h2>Code de confirmation</h2>
-<p>Écris le code reçu. Chiffres ou lettres, la barre saute toute seule.</p>
+<p>Écris le code reçu, 4 chiffres ou lettres.</p>
 <div class="codes"></div>
 <button class="btn" onclick="confirmer()">Confirmer</button>
 </section><section class="screen" id="s-monde" style="padding:0">
+<button class="btn" style="margin:16px;width:calc(100% - 32px)" onclick="verifierContact(false)">➕ Ajouter un contact</button>
 <div id="listeMonde"></div>
 </section>
 
@@ -99,9 +97,10 @@ input[type=text],input[type=tel]{width:100%;padding:14px;border:1px solid #bbb;b
 <div class="item" onclick="document.getElementById('photoGroupe').click()">
 <div class="avatar" id="apercuGroupe">📷</div><div>Photo du groupe</div>
 </div>
-<input type="file" id="photoGroupe" accept="image/*" hidden onchange="photoChoisie(event)">
+<input type="file" id="photoGroupe" accept="image/*" hidden onchange="photoGroupeChoisie(event)">
 <input type="text" id="nomGroupe" placeholder="Nom du groupe" style="margin-top:16px">
 <p><b>Ajouter des personnes</b></p>
+<button class="btn btn2" onclick="verifierContact(true)">➕ Ajouter un contact ici</button>
 <div id="listeAjout"></div>
 <p style="margin-top:18px"><b>Code secret du groupe</b></p>
 <p class="small">4 chiffres ou lettres. Il sera envoyé automatiquement aux personnes ajoutées.</p>
@@ -166,8 +165,12 @@ input[type=text],input[type=tel]{width:100%;padding:14px;border:1px solid #bbb;b
 </nav>
 <input type="file" id="fichierJoint" hidden onchange="fichierChoisi(event)">
 </div><script>
-let historique=[],personnes=[],groupes=[];
-let groupeActuel=null,photoGroupeData='',medias=[],moi=null;
+let historique=[],personnes=[],groupes=[],medias=[];
+let groupeActuel=null,moi=null;
+let photoProfilData='',photoGroupeData='';
+
+try{moi=JSON.parse(localStorage.getItem('urtin_moi')||'null');}catch(e){}
+if(moi)personnes=[moi];
 
 function faireCodes(el){
  el.innerHTML='';
@@ -182,6 +185,7 @@ function faireCodes(el){
 }
 document.querySelectorAll('.codes').forEach(faireCodes);
 function lireCode(id){return [...document.querySelectorAll('#'+id+' input')].map(i=>i.value).join('');}
+function normaliser(n){return (n||'').replace(/\D/g,'').slice(-9);}
 
 function aller(id){
  let actuel=document.querySelector('.screen.on');
@@ -199,8 +203,8 @@ function aller(id){
  document.getElementById('menu').style.display='none';
  document.getElementById('attach').style.display='none';
 }
-function retour(){let p=historique.pop();if(p)allerSans(p);}
 function allerSans(id){let h=historique;aller(id);historique=h;}
+function retour(){let p=historique.pop();if(p)allerSans(p);}
 function onglet(t){
  document.getElementById('tabMonde').classList.toggle('on',t==='monde');
  document.getElementById('tabPrive').classList.toggle('on',t==='prive');
@@ -208,73 +212,120 @@ function onglet(t){
 }
 function basculer(id){let e=document.getElementById(id);e.style.display=e.style.display==='block'?'none':'block';}
 
+function lirePhoto(f,cb){
+ let img=new Image();
+ img.onload=function(){
+  let c=document.createElement('canvas');c.width=200;c.height=200;
+  c.getContext('2d').drawImage(img,0,0,200,200);
+  cb(c.toDataURL('image/jpeg',0.7));
+ };
+ img.src=URL.createObjectURL(f);
+}
+function photoProfilChoisie(e){
+ let f=e.target.files[0];if(!f)return;
+ lirePhoto(f,d=>{photoProfilData=d;
+  document.getElementById('apercuProfil').innerHTML='<img src="'+d+'">';});
+}
+function photoGroupeChoisie(e){
+ let f=e.target.files[0];if(!f)return;
+ lirePhoto(f,d=>{photoGroupeData=d;
+  document.getElementById('apercuGroupe').innerHTML='<img src="'+d+'">';});
+}
+
 function inscrire(){
  let nom=document.getElementById('nom').value.trim();
  let numero=document.getElementById('numero').value.trim();
  if(!nom||!numero)return alert('Écris ton nom et ton numéro');
- moi={nom,numero};
+ moi={nom,numero,photo:photoProfilData};
  localStorage.setItem('urtin_moi',JSON.stringify(moi));
+ if(!personnes.find(p=>normaliser(p.numero)===normaliser(numero)))personnes.push(moi);
  aller('s-confirm');
  document.querySelector('#s-confirm .codes input').focus();
 }
 async function confirmer(){
  let code=[...document.querySelectorAll('#s-confirm .codes input')].map(i=>i.value).join('');
  if(code.length<4)return alert('Écris les 4 cases du code');
- if(window.sauverUtilisateur)await window.sauverUtilisateur(moi);
+ afficherMonde();afficherPrive();
  onglet('monde');
+ if(window.sauverUtilisateur){try{await window.sauverUtilisateur(moi);}catch(e){}}
 }
+
 function ligne(p,action,extra=''){
  return `<div class="item" onclick="${action}"><div class="avatar">${p.photo?`<img src="${p.photo}">`:'👤'}</div><div><b>${p.nom}</b><div class="small">${p.numero||p.sous||''}</div></div>${extra}</div>`;
 }
 function afficherMonde(){
  document.getElementById('listeMonde').innerHTML=
-  personnes.map((p,i)=>ligne(p,`ouvrirChat('${p.nom}')`)).join('')||'<p style="padding:20px">Personne pour le moment.</p>';
+  personnes.map(p=>ligne(p,`ouvrirChat('${p.nom.replace(/'/g,'')}')`)).join('')
+  ||'<p style="padding:20px">Personne pour le moment.</p>';
 }
 function afficherPrive(){
  document.getElementById('listePrive').innerHTML=
-  groupes.map((g,i)=>ligne({nom:g.nom,photo:g.photo,sous:'Groupe 🔒'},`demanderCode(${i})`)).join('');
+  groupes.map((g,i)=>ligne({nom:g.nom,photo:g.photo,sous:'Groupe 🔒'},`demanderCode(${i})`)).join('')
+  ||'<p style="padding:20px">Aucun groupe. Touche le crayon ✏️ pour créer un groupe.</p>';
 }
-function ouvrirGroupe(){
+
+function verifierContact(dansGroupe){
+ let nom=prompt('Nom du contact');
+ if(!nom)return;
+ let numero=prompt('Numéro du contact');
+ if(!numero)return;
+ let cherche=normaliser(numero);
+ let trouve=personnes.find(p=>normaliser(p.numero)===cherche);
+ if(!trouve){
+  alert('❌ X\n'+numero+' n\'est pas dans URTIN.\nImpossible de l\'enregistrer.');
+  return;
+ }
+ alert('✅ '+trouve.nom+' est dans URTIN.\nNuméro coché : '+trouve.numero);
+ if(dansGroupe){
+  afficherAjout();
+  document.querySelectorAll('#listeAjout .check').forEach(c=>{
+   if(normaliser(personnes[c.value].numero)===cherche)c.checked=true;
+  });
+ }else afficherMonde();
+}
+
+function afficherAjout(){
  document.getElementById('listeAjout').innerHTML=
-  personnes.map((p,i)=>ligne(p,'',`<input type="checkbox" class="check" value="${i}" onclick="event.stopPropagation()">`)).join('');
- aller('s-groupe');
+  personnes.map((p,i)=>ligne(p,'',`<input type="checkbox" class="check" value="${i}" onclick="event.stopPropagation()">`)).join('')
+  ||'<p class="small">Aucun contact. Ajoute un contact avec le bouton ci-dessus.</p>';
 }
-function photoChoisie(e){
- let f=e.target.files[0];if(!f)return;
- let r=new FileReader();
- r.onload=()=>{photoGroupeData=r.result;document.getElementById('apercuGroupe').innerHTML=`<img src="${r.result}">`;};
- r.readAsDataURL(f);
-}
+function ouvrirGroupe(){afficherAjout();aller('s-groupe');}
 async function creerGroupe(){
  let nom=document.getElementById('nomGroupe').value.trim();
  let code=lireCode('codeGroupe');
  let ajoutes=[...document.querySelectorAll('#listeAjout .check:checked')].map(c=>personnes[c.value].nom);
  if(!nom)return alert('Écris le nom du groupe');
  if(code.length<4)return alert('Écris le code secret : 4 chiffres ou lettres');
- let g={nom,code,photo:photoGroupeData,membres:ajoutes,messages:[]};
- if(window.sauverGroupe)await window.sauverGroupe(g);
- groupes.push(g);
+ let g={nom,code,photo:photoGroupeData,membres:ajoutes};
+ groupes.push(g);groupeActuel=g;afficherPrive();
  alert('Groupe créé. Le code '+code+' est envoyé automatiquement aux personnes ajoutées.');
- groupeActuel=g;afficherPrive();ouvrirChat(nom);
+ if(window.sauverGroupe){try{await window.sauverGroupe(g);}catch(e){}}
+ ouvrirChat(nom);
 }
-function demanderCode(i){groupeActuel=groupes[i];faireCodes(document.getElementById('codeEntrer'));aller('s-entrer');}
+function demanderCode(i){
+ groupeActuel=groupes[i];
+ faireCodes(document.getElementById('codeEntrer'));
+ aller('s-entrer');
+}
 function entrerGroupe(){
  if(lireCode('codeEntrer')!==groupeActuel.code)return alert('Code incorrect');
  ouvrirChat(groupeActuel.nom);
 }
+
 function ouvrirChat(titre){
  document.getElementById('messages').innerHTML='';
  aller('s-chat');
 }
 function afficherMessage(texte,moiMsg=true){
- let d=document.createElement('div');d.className='msg'+(moiMsg?' me':'');d.innerHTML=texte;
+ let d=document.createElement('div');
+ d.className='msg'+(moiMsg?' me':'');d.innerHTML=texte;
  document.getElementById('messages').appendChild(d);
  d.scrollIntoView();
 }
 function envoyerTexte(texte){
  afficherMessage(texte);
- if(window.envoyerFirebase)window.envoyerFirebase(texte,moi?moi.nom:'Moi',groupeActuel?groupeActuel.nom:'privé');
  document.getElementById('attach').style.display='none';
+ if(window.envoyerFirebase)window.envoyerFirebase(texte,moi?moi.nom:'Moi',groupeActuel?groupeActuel.nom:'privé').catch(()=>{});
 }
 function changerBouton(){
  document.getElementById('send').textContent=
@@ -288,7 +339,10 @@ function envoyerOuVocal(){
  if(document.getElementById('texte').value.trim())envoyer();
  else alert('Maintiens pour enregistrer le message vocal 🎤');
 }
-function ajouterEmoji(){document.getElementById('texte').value+='😊';changerBouton();document.getElementById('texte').focus();}
+function ajouterEmoji(){
+ document.getElementById('texte').value+='😊';
+ changerBouton();document.getElementById('texte').focus();
+}
 function joindre(type){
  let f=document.getElementById('fichierJoint');
  f.accept=type==='audio'?'audio/*':'*/*';f.click();
@@ -301,7 +355,7 @@ function mediaChoisi(e){
   let url=URL.createObjectURL(f);
   let type=f.type.startsWith('video')?'video':'photo';
   medias.push({url,type});
-  envoyerTexte(type==='video'?`<video src="${url}" controls></video>`:`<img src="${url}">`);
+  afficherMessage(type==='video'?`<video src="${url}" controls></video>`:`<img src="${url}">`);
  });
  afficherGallery('tout');allerSans('s-chat');
 }
@@ -314,6 +368,7 @@ function filtrer(f,btn){
  document.querySelectorAll('.filter button').forEach(b=>b.classList.remove('on'));
  btn.classList.add('on');afficherGallery(f);
 }
+afficherMonde();afficherPrive();
 </script>
 
 <script type="module">
@@ -332,117 +387,51 @@ const firebaseConfig = {
   measurementId: "G-LBYX2FTV35"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+try{
+ const app=initializeApp(firebaseConfig);
+ const auth=getAuth(app);
+ const db=getFirestore(app);
+ try{await signInAnonymously(auth);}catch(e){}
 
-// Connexion automatique, pour respecter tes règles Firestore
-await signInAnonymously(auth);
-
-window.sauverUtilisateur = async function(u){
-  await addDoc(collection(db,"utilisateurs"),{...u,date:serverTimestamp()});
-};
-window.sauverGroupe = async function(g){
-  await addDoc(collection(db,"groupes"),{nom:g.nom,code:g.code,membres:g.membres,date:serverTimestamp()});
-};
-window.envoyerFirebase = async function(texte,nom,salon){
-  await addDoc(collection(db,"messages"),{texte,nom,salon,date:serverTimestamp()});
-};
-
-// Tout le monde en direct
-onSnapshot(collection(db,"utilisateurs"),(snap)=>{
-  personnes=snap.docs.map(d=>d.data());
-  afficherMonde();
-});
-// Les groupes en direct
-onSnapshot(collection(db,"groupes"),(snap)=>{
-  groupes=snap.docs.map(d=>({...d.data(),messages:[]}));
-  afficherPrive();
-});
-// Les messages en direct
-const q=query(collection(db,"messages"),orderBy("date"));
-onSnapshot(q,(snap)=>{
-  snap.docChanges().forEach((change)=>{
-    if(change.type==="added"){
-      let m=change.doc.data();
-      if(!moi||m.nom!==moi.nom)afficherMessage("<b>"+m.nom+"</b><br>"+m.texte,false);
-    }
-  });
-});
-</script>
-  <script>
-let photoProfilData='';
-function photoProfilChoisie(e){
- let f=e.target.files[0];if(!f)return;
- let img=new Image();
- img.onload=function(){
-  let c=document.createElement('canvas');
-  c.width=200;c.height=200;
-  c.getContext('2d').drawImage(img,0,0,200,200);
-  photoProfilData=c.toDataURL('image/jpeg',0.7);
-  document.getElementById('apercuProfil').innerHTML='<img src="'+photoProfilData+'">';
+ window.sauverUtilisateur=async u=>{
+  await addDoc(collection(db,"utilisateurs"),{nom:u.nom,numero:u.numero,photo:u.photo||'',date:serverTimestamp()});
  };
- img.src=URL.createObjectURL(f);
-}
-function inscrire(){
- let nom=document.getElementById('nom').value.trim();
- let numero=document.getElementById('numero').value.trim();
- if(!nom||!numero)return alert('Écris ton nom et ton numéro');
- moi={nom,numero,photo:photoProfilData};
- localStorage.setItem('urtin_moi',JSON.stringify(moi));
- aller('s-confirm');
- document.querySelector('#s-confirm .codes input').focus();
-}
-</script><script>
-let btnContact=document.createElement('button');
-btnContact.className='btn';
-btnContact.textContent='➕ Ajouter un contact';
-btnContact.style.margin='16px';
-btnContact.style.width='calc(100% - 32px)';
-btnContact.onclick=async function(){
- let nom=prompt('Nom du contact');
- if(!nom)return;
- let numero=prompt('Numéro du contact');
- if(!numero)return;
- let contact={nom:nom.trim(),numero:numero.trim(),photo:''};
- personnes.push(contact);
- afficherMonde();
- if(window.sauverUtilisateur)await window.sauverUtilisateur(contact);
- alert('Contact ajouté : '+contact.nom);
-};
-document.getElementById('s-monde').prepend(btnContact);
-</script>
-<<script>
-function normaliser(n){return (n||'').replace(/\D/g,'').slice(-9);}
-async function verifierContact(dansGroupe){
- let nom=prompt('Nom du contact');
- if(!nom)return;
- let numero=prompt('Numéro du contact');
- if(!numero)return;
- let cherche=normaliser(numero);
- let trouve=personnes.find(p=>normaliser(p.numero)===cherche);
- if(!trouve){
-  alert('❌ X\n'+numero+' n\'est pas dans URTIN.\nImpossible de l\'enregistrer.');
-  return;
- }
- alert('✅ '+trouve.nom+' est dans URTIN.\nNuméro coché : '+trouve.numero);
- if(dansGroupe){
-  ouvrirGroupe();
-  setTimeout(()=>{
-   document.querySelectorAll('#listeAjout .check').forEach(c=>{
-    if(normaliser(personnes[c.value].numero)===cherche)c.checked=true;
-   });
-  },100);
- }else{
+ window.sauverGroupe=async g=>{
+  await addDoc(collection(db,"groupes"),{nom:g.nom,code:g.code,photo:g.photo||'',membres:g.membres,date:serverTimestamp()});
+ };
+ window.envoyerFirebase=async (texte,nom,salon)=>{
+  await addDoc(collection(db,"messages"),{texte,nom,salon,date:serverTimestamp()});
+ };
+
+ onSnapshot(collection(db,"utilisateurs"),snap=>{
+  snap.docs.forEach(d=>{
+   let u=d.data();
+   if(u.numero&&!personnes.find(p=>normaliser(p.numero)===normaliser(u.numero)))
+    personnes.push(u);
+  });
   afficherMonde();
- }
-}
-document.querySelectorAll('button').forEach(b=>{
- if(b.textContent.includes('Ajouter un contact ici'))
-  b.onclick=()=>verifierContact(true);
- else if(b.textContent.includes('Ajouter un contact'))
-  b.onclick=()=>verifierContact(false);
-});
-</boby>
+ },()=>{});
+
+ onSnapshot(collection(db,"groupes"),snap=>{
+  snap.docs.forEach(d=>{
+   let g=d.data();
+   if(g.nom&&!groupes.find(x=>x.nom===g.nom&&x.code===g.code))groupes.push(g);
+  });
+  afficherPrive();
+ },()=>{});
+
+ const q=query(collection(db,"messages"),orderBy("date"));
+ onSnapshot(q,snap=>{
+  snap.docChanges().forEach(change=>{
+   if(change.type==="added"){
+    let m=change.doc.data();
+    if(document.getElementById('s-chat').classList.contains('on')
+       &&(!moi||m.nom!==moi.nom))
+     afficherMessage("<b>"+m.nom+"</b><br>"+m.texte,false);
+   }
+  });
+ },()=>{});
+}catch(e){}
 </script>
+</body>
 </html>
