@@ -23,6 +23,7 @@ input:focus{border-color:#7c3aed}
 .codes input:focus{border-color:#7c3aed}
 button{width:100%;padding:16px;margin-top:18px;background:#7c3aed;color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:bold;cursor:pointer}
 .rouge{background:#dc2626}
+.blanc{background:#fff;color:#7c3aed;border:2px solid #7c3aed}
 .hidden{display:none!important}
 .user{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid #eee;border-radius:16px;margin-top:14px;cursor:pointer}
 .user img{width:56px;height:56px;border-radius:50%;object-fit:cover}
@@ -36,6 +37,8 @@ button{width:100%;padding:16px;margin-top:18px;background:#7c3aed;color:#fff;bor
 .bulle{background:#ede9fe;padding:12px 14px;border-radius:16px;margin:10px 0;max-width:85%}
 .moi{background:#7c3aed;color:#fff;margin-left:auto}
 .carte{border:2px solid #ede9fe;border-radius:18px;padding:16px;margin-top:18px}
+.contact{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #eee;border-radius:14px;margin-top:10px}
+.contact input{width:24px;height:24px}
 </style>
 </head>
 <body>
@@ -58,6 +61,7 @@ button{width:100%;padding:16px;margin-top:18px;background:#7c3aed;color:#fff;bor
     <input type="tel" maxlength="1" inputmode="numeric">
   </div>
   <button id="btn">S'ENREGISTRER</button>
+  <button class="blanc hidden" id="retourApp">RETOUR À L'APPLICATION</button>
 </div>
 
 <div class="page hidden" id="page-app">
@@ -85,7 +89,6 @@ button{width:100%;padding:16px;margin-top:18px;background:#7c3aed;color:#fff;bor
 
   <div id="section-groupe" class="hidden">
     <h2>Groupes</h2>
-
     <div class="carte">
       <h2>Créer un groupe</h2>
       <label>Nom du groupe</label>
@@ -98,6 +101,20 @@ button{width:100%;padding:16px;margin-top:18px;background:#7c3aed;color:#fff;bor
         <input type="tel" maxlength="1" inputmode="numeric">
         <input type="tel" maxlength="1" inputmode="numeric">
       </div>
+
+      <button class="blanc" id="ouvrirContacts">👥 AJOUTER DES CONTACTS</button>
+      <p class="small" id="contactsChoisis" style="text-align:center">Aucun contact ajouté</p>
+
+      <div class="hidden" id="zoneContacts">
+        <h2>Contacts à ajouter</h2>
+        <div id="listeContacts"></div>
+        <label>Ajouter un nouveau contact</label>
+        <input type="text" id="nomContact" placeholder="Nom du contact">
+        <input type="tel" id="numeroContact" placeholder="Numéro +243 ...">
+        <button class="blanc" id="ajouterContact">AJOUTER CE CONTACT</button>
+        <button id="validerContacts">VALIDER LES CONTACTS</button>
+      </div>
+
       <button id="creerGroupe">CRÉER LE GROUPE</button>
     </div>
 
@@ -118,6 +135,7 @@ button{width:100%;padding:16px;margin-top:18px;background:#7c3aed;color:#fff;bor
 
     <div class="hidden" id="zoneChatGroupe">
       <h2 id="titreGroupeOuvert"></h2>
+      <p class="small" id="membresGroupe" style="text-align:center"></p>
       <div id="chatGroupe"></div>
       <input type="text" id="texteGroupe" placeholder="Écris dans le groupe">
       <button id="envoyerGroupe">ENVOYER AU GROUPE</button>
@@ -127,6 +145,7 @@ button{width:100%;padding:16px;margin-top:18px;background:#7c3aed;color:#fff;bor
   <div id="section-profil" class="hidden">
     <h2>Mon profil</h2>
     <div id="profil"></div>
+    <button class="blanc" id="allerInscription">PAGE D'INSCRIPTION</button>
     <button class="rouge" id="deconnexion">DÉCONNEXION</button>
   </div>
 </div>
@@ -142,9 +161,11 @@ button{width:100%;padding:16px;margin-top:18px;background:#7c3aed;color:#fff;bor
 let photoData = "";
 let utilisateur = null;
 let groupes = [];
+let contacts = [];
 let groupeChoisi = null;
 try { utilisateur = JSON.parse(localStorage.getItem('urtin_user')); } catch(e) {}
 try { groupes = JSON.parse(localStorage.getItem('urtin_groupes2')) || []; } catch(e) {}
+try { contacts = JSON.parse(localStorage.getItem('urtin_contacts')) || []; } catch(e) {}
 
 const photoBox = document.getElementById('photoBox');
 const photoInput = document.getElementById('photoInput');
@@ -198,6 +219,34 @@ function carte(titre, sousTitre, photo, clic, icone) {
   return div;
 }
 
+function contactsSelectionnes() {
+  return [...document.querySelectorAll('.contact input:checked')].map(c => c.value);
+}
+
+function afficherContacts() {
+  const liste = document.getElementById('listeContacts');
+  liste.innerHTML = '';
+  const tous = [];
+  if (utilisateur) tous.push({nom: utilisateur.nom, numero: utilisateur.numero});
+  contacts.forEach(c => tous.push(c));
+  if (tous.length === 0) {
+    liste.innerHTML = '<p class="small" style="text-align:center">Aucun contact. Ajoute un contact en bas.</p>';
+  }
+  tous.forEach(c => {
+    const div = document.createElement('label');
+    div.className = 'contact';
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.value = c.nom;
+    const texte = document.createElement('div');
+    const b = document.createElement('b'); b.textContent = c.nom;
+    const s = document.createElement('div'); s.className = 'small'; s.textContent = c.numero || '';
+    texte.appendChild(b); texte.appendChild(s);
+    div.appendChild(check); div.appendChild(texte);
+    liste.appendChild(div);
+  });
+}
+
 function afficherGroupes() {
   const liste = document.getElementById('listeGroupes');
   liste.innerHTML = '';
@@ -205,7 +254,8 @@ function afficherGroupes() {
     liste.innerHTML = '<p class="small" style="text-align:center">Aucun groupe. Crée ton premier groupe avec son code secret.</p>';
   }
   groupes.forEach(g => {
-    liste.appendChild(carte(g.nom, '🔒 Groupe privé, code secret demandé', '', () => {
+    const membres = g.membres && g.membres.length ? g.membres.join(', ') : 'Aucun membre';
+    liste.appendChild(carte(g.nom, '🔒 ' + membres, '', () => {
       groupeChoisi = g;
       document.getElementById('titreGroupeVerrouille').textContent = g.nom + ' 🔒';
       document.getElementById('zoneCodeGroupe').classList.remove('hidden');
@@ -233,6 +283,7 @@ function ouvrirApp() {
   const profil = document.getElementById('profil');
   profil.innerHTML = '';
   profil.appendChild(carte(utilisateur.nom, utilisateur.numero, utilisateur.photoData));
+  afficherContacts();
   afficherGroupes();
   afficherSection('accueil');
 }
@@ -254,15 +305,50 @@ document.getElementById('btn').onclick = () => {
   ouvrirApp();
 };
 
+document.getElementById('ouvrirContacts').onclick = async () => {
+  document.getElementById('zoneContacts').classList.remove('hidden');
+  afficherContacts();
+  if (navigator.contacts && navigator.contacts.select) {
+    try {
+      const choisis = await navigator.contacts.select(['name','tel'], {multiple: true});
+      choisis.forEach(c => {
+        contacts.push({nom: (c.name && c.name[0]) || 'Contact', numero: (c.tel && c.tel[0]) || ''});
+      });
+      try { localStorage.setItem('urtin_contacts', JSON.stringify(contacts)); } catch(e) {}
+      afficherContacts();
+    } catch(e) {}
+  }
+};
+
+document.getElementById('ajouterContact').onclick = () => {
+  const nom = document.getElementById('nomContact').value.trim();
+  const numero = document.getElementById('numeroContact').value.trim();
+  if (!nom) { alert('Écris le nom du contact.'); return; }
+  contacts.push({nom, numero});
+  try { localStorage.setItem('urtin_contacts', JSON.stringify(contacts)); } catch(e) {}
+  document.getElementById('nomContact').value = '';
+  document.getElementById('numeroContact').value = '';
+  afficherContacts();
+};
+
+document.getElementById('validerContacts').onclick = () => {
+  const choisis = contactsSelectionnes();
+  document.getElementById('contactsChoisis').textContent =
+    choisis.length ? 'Contacts ajoutés : ' + choisis.join(', ') : 'Aucun contact ajouté';
+  document.getElementById('zoneContacts').classList.add('hidden');
+};
+
 document.getElementById('creerGroupe').onclick = () => {
   const nom = document.getElementById('nomGroupe').value.trim();
   const code = boxesGroupe.map(b => b.value).join('');
+  const membres = contactsSelectionnes();
   if (!nom) { alert('Écris le nom du groupe.'); return; }
   if (code.length < 4) { alert('Crée le code secret du groupe : 4 chiffres.'); return; }
-  groupes.push({nom, code});
+  groupes.push({nom, code, membres});
   try { localStorage.setItem('urtin_groupes2', JSON.stringify(groupes)); } catch(e) {}
   document.getElementById('nomGroupe').value = '';
   boxesGroupe.forEach(b => b.value = '');
+  document.getElementById('contactsChoisis').textContent = 'Aucun contact ajouté';
   afficherGroupes();
   alert('Groupe créé. Garde bien son code secret : ' + code);
 };
@@ -274,6 +360,19 @@ document.getElementById('entrerGroupe').onclick = () => {
   document.getElementById('zoneCodeGroupe').classList.add('hidden');
   document.getElementById('zoneChatGroupe').classList.remove('hidden');
   document.getElementById('titreGroupeOuvert').textContent = groupeChoisi.nom;
+  document.getElementById('membresGroupe').textContent =
+    groupeChoisi.membres && groupeChoisi.membres.length ? 'Membres : ' + groupeChoisi.membres.join(', ') : '';
+};
+
+document.getElementById('allerInscription').onclick = () => {
+  document.getElementById('page-app').classList.add('hidden');
+  document.getElementById('nav').classList.add('hidden');
+  document.getElementById('page-inscription').classList.remove('hidden');
+  document.getElementById('retourApp').classList.remove('hidden');
+};
+
+document.getElementById('retourApp').onclick = () => {
+  if (utilisateur && utilisateur.nom) ouvrirApp();
 };
 
 document.getElementById('deconnexion').onclick = () => {
@@ -283,6 +382,7 @@ document.getElementById('deconnexion').onclick = () => {
   document.getElementById('page-app').classList.add('hidden');
   document.getElementById('nav').classList.add('hidden');
   document.getElementById('page-inscription').classList.remove('hidden');
+  document.getElementById('retourApp').classList.add('hidden');
 };
 
 ['accueil','privee','groupe','profil'].forEach(p => {
