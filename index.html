@@ -70,7 +70,11 @@ input[type=text],input[type=tel]{width:100%;padding:14px;border:1px solid #bbb;b
 </header>
 
 <section class="screen on" id="s-inscription">
-<h2>Inscription</h2>
+<h2>Inscription</h2><div style="text-align:center;margin:20px 0">
+<div class="avatar" id="apercuProfil" onclick="document.getElementById('photoProfil').click()" style="width:110px;height:110px;font-size:44px;margin:auto">📷</div>
+<p class="small">Touche pour ajouter ta photo de profil</p>
+</div>
+<input type="file" id="photoProfil" accept="image/*" hidden onchange="photoProfilChoisie(event)">
 <input type="text" id="nom" placeholder="Ton nom">
 <input type="tel" id="numero" placeholder="Ton numéro de téléphone">
 <button class="btn" onclick="inscrire()">S'inscrire</button>
