@@ -161,4 +161,148 @@ function activerCodes(id) {
   const boxes = [...document.querySelectorAll('#' + id + ' input')];
   boxes.forEach((box, i) => {
     box.addEventListener('input', () => {
-      box.value = box.value.replace(/[^0
+      box.value = box.value.replace(/[^0-9]/g, '').slice(-1);
+      if (box.value && i < boxes.length - 1) boxes[i + 1].focus();
+    });
+    box.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && !box.value && i > 0) boxes[i - 1].focus();
+    });
+  });
+  return boxes;
+}
+const boxesInscription = activerCodes('codesInscription');
+const boxesGroupe = activerCodes('codesGroupe');
+const boxesEntrer = activerCodes('codesEntrerGroupe');
+
+function afficherSection(nom) {
+  ['accueil','privee','groupe','profil'].forEach(p => {
+    document.getElementById('section-' + p).classList.toggle('hidden', p !== nom);
+    document.getElementById('onglet-' + p).classList.toggle('actif', p === nom);
+    document.getElementById('nav-' + p).classList.toggle('actif', p === nom);
+  });
+}
+
+function carte(titre, sousTitre, photo, clic, icone) {
+  const div = document.createElement('div');
+  div.className = 'user';
+  if (photo) {
+    const img = document.createElement('img'); img.src = photo; div.appendChild(img);
+  } else {
+    const av = document.createElement('div'); av.className = 'avatar'; av.textContent = icone || '👤'; div.appendChild(av);
+  }
+  const infos = document.createElement('div');
+  const b = document.createElement('b'); b.textContent = titre;
+  const s = document.createElement('div'); s.className = 'small'; s.textContent = sousTitre;
+  infos.appendChild(b); infos.appendChild(s); div.appendChild(infos);
+  if (clic) div.onclick = clic;
+  return div;
+}
+
+function afficherGroupes() {
+  const liste = document.getElementById('listeGroupes');
+  liste.innerHTML = '';
+  if (groupes.length === 0) {
+    liste.innerHTML = '<p class="small" style="text-align:center">Aucun groupe. Crée ton premier groupe avec son code secret.</p>';
+  }
+  groupes.forEach(g => {
+    liste.appendChild(carte(g.nom, '🔒 Groupe privé, code secret demandé', '', () => {
+      groupeChoisi = g;
+      document.getElementById('titreGroupeVerrouille').textContent = g.nom + ' 🔒';
+      document.getElementById('zoneCodeGroupe').classList.remove('hidden');
+      document.getElementById('zoneChatGroupe').classList.add('hidden');
+      boxesEntrer.forEach(b => b.value = '');
+      boxesEntrer[0].focus();
+    }, '👥'));
+  });
+}
+
+function ouvrirApp() {
+  document.getElementById('page-inscription').classList.add('hidden');
+  document.getElementById('page-app').classList.remove('hidden');
+  document.getElementById('nav').classList.remove('hidden');
+  const liste = document.getElementById('liste');
+  liste.innerHTML = '';
+  const c = carte(utilisateur.nom, utilisateur.numero, utilisateur.photoData, () => afficherSection('privee'));
+  const enLigne = document.createElement('div');
+  enLigne.className = 'vert'; enLigne.textContent = '● En ligne';
+  c.lastChild.appendChild(enLigne);
+  liste.appendChild(c);
+  const listePrivee = document.getElementById('listePrivee');
+  listePrivee.innerHTML = '';
+  listePrivee.appendChild(carte(utilisateur.nom, 'Discussion privée', utilisateur.photoData));
+  const profil = document.getElementById('profil');
+  profil.innerHTML = '';
+  profil.appendChild(carte(utilisateur.nom, utilisateur.numero, utilisateur.photoData));
+  afficherGroupes();
+  afficherSection('accueil');
+}
+
+document.getElementById('recherche').addEventListener('input', e => {
+  const mot = e.target.value.toLowerCase();
+  document.querySelectorAll('#liste .user').forEach(u => {
+    u.style.display = u.textContent.toLowerCase().includes(mot) ? 'flex' : 'none';
+  });
+});
+
+document.getElementById('btn').onclick = () => {
+  const nom = document.getElementById('nom').value.trim();
+  const numero = document.getElementById('numero').value.trim();
+  const code = boxesInscription.map(b => b.value).join('');
+  if (!nom || !numero || code.length < 4) { alert('Remplis ton nom, ton numéro et les 4 chiffres du code.'); return; }
+  utilisateur = {nom, numero, code, photoData};
+  try { localStorage.setItem('urtin_user', JSON.stringify(utilisateur)); } catch(e) {}
+  ouvrirApp();
+};
+
+document.getElementById('creerGroupe').onclick = () => {
+  const nom = document.getElementById('nomGroupe').value.trim();
+  const code = boxesGroupe.map(b => b.value).join('');
+  if (!nom) { alert('Écris le nom du groupe.'); return; }
+  if (code.length < 4) { alert('Crée le code secret du groupe : 4 chiffres.'); return; }
+  groupes.push({nom, code});
+  try { localStorage.setItem('urtin_groupes2', JSON.stringify(groupes)); } catch(e) {}
+  document.getElementById('nomGroupe').value = '';
+  boxesGroupe.forEach(b => b.value = '');
+  afficherGroupes();
+  alert('Groupe créé. Garde bien son code secret : ' + code);
+};
+
+document.getElementById('entrerGroupe').onclick = () => {
+  const code = boxesEntrer.map(b => b.value).join('');
+  if (!groupeChoisi) return;
+  if (code !== groupeChoisi.code) { alert('Code secret incorrect. Tu ne peux pas entrer dans ce groupe.'); return; }
+  document.getElementById('zoneCodeGroupe').classList.add('hidden');
+  document.getElementById('zoneChatGroupe').classList.remove('hidden');
+  document.getElementById('titreGroupeOuvert').textContent = groupeChoisi.nom;
+};
+
+document.getElementById('deconnexion').onclick = () => {
+  localStorage.removeItem('urtin_user');
+  utilisateur = null;
+  boxesInscription.forEach(b => b.value = '');
+  document.getElementById('page-app').classList.add('hidden');
+  document.getElementById('nav').classList.add('hidden');
+  document.getElementById('page-inscription').classList.remove('hidden');
+};
+
+['accueil','privee','groupe','profil'].forEach(p => {
+  document.getElementById('onglet-' + p).onclick = () => afficherSection(p);
+  document.getElementById('nav-' + p).onclick = () => afficherSection(p);
+});
+
+function envoyer(idTexte, idChat) {
+  const texte = document.getElementById(idTexte);
+  if (!texte.value.trim()) return;
+  const bulle = document.createElement('div');
+  bulle.className = 'bulle moi';
+  bulle.textContent = texte.value.trim();
+  document.getElementById(idChat).appendChild(bulle);
+  texte.value = '';
+}
+document.getElementById('envoyerPrive').onclick = () => envoyer('textePrive','chatPrive');
+document.getElementById('envoyerGroupe').onclick = () => envoyer('texteGroupe','chatGroupe');
+
+if (utilisateur && utilisateur.nom) ouvrirApp();
+</script>
+</body>
+</html>
