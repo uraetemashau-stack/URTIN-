@@ -8,7 +8,6 @@ header{background:#4da6d9;padding:14px;display:flex;justify-content:space-betwee
 .logo{font-size:24px;font-weight:bold;color:#fff}
 .tabs{display:flex;background:#6db9e2}
 .tabs button{flex:1;padding:13px;background:none;border:none;color:#e6f4fc}
-.tabs button.actif{color:#fff;border-bottom:3px solid #fff;font-weight:bold}
 .page{display:none;padding:15px}.page.actif{display:block}
 .contact{display:flex;align-items:center;gap:12px;background:#cdeefb;padding:12px;border-radius:14px;margin-bottom:10px}
 .avatar{width:50px;height:50px;border-radius:50%;background:#1e88c7;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px}
@@ -33,14 +32,193 @@ canvas{background:#7ec850;width:100%;border-radius:14px}
 <input id="telInsc" placeholder="Ton numéro de téléphone">
 <input id="mdpInsc" type="password" placeholder="Crée ton mot de passe">
 <input id="codePriveInsc" type="password" inputmode="numeric" placeholder="Crée ton code secret Privé">
-<button class="btn grand" onclick="inscrire()">S'inscrire</button>
+<button class="btn grand" onclick="inscrire()">S inscrire</button>
 <p class="gris">Tu as déjà un compte ?</p>
-<button class="btn grand" onclick="voir('connexion')">Se connecter</button>
+<button class="btn grand" onclick="voirPage(2)">Se connecter</button>
 </div>
 
 <div id="connexion" class="page">
 <h1 style="color:#fff;text-align:center">URTIN</h1>
 <h2>Se connecter</h2>
-<input id="numConn" placeholder="Ton numéro URTIN, exemple URT-1234">
+<input id="numConn" placeholder="Ton numéro URTIN">
 <input type="password" placeholder="Ton mot de passe">
-<button class="btn grand" onclick="entrer()">
+<button class="btn grand" onclick="entrer()">Entrer</button>
+</div>
+
+<div id="appli" style="display:none">
+<header><div class="logo">URTIN</div><div style="font-size:24px;color:#fff" onclick="menu()">&#8942;</div></header>
+<div id="menu">
+<button onclick="voirPage(10)">JEUX</button>
+<button onclick="voirPage(9)">CONNECTER</button>
+<button onclick="voirPage(11)">LES COURS</button>
+<button onclick="voirPage(14)">Mon profil</button>
+<button onclick="voirPage(15)">Les créateurs</button></div>
+<div class="tabs">
+<button onclick="voirPage(3)">Tout le monde</button>
+<button onclick="voirPage(5)">Groupes</button>
+<button onclick="voirPage(7)">Privé</button></div>
+
+<div id="monde" class="page">
+<button class="btn grand" onclick="voirPage(4)">+ Ajouter un numéro URTIN</button><br><br>
+<div id="listeMonde"></div></div>
+
+<div id="ajouter" class="page"><h2>Ajouter un numéro URTIN</h2>
+<input id="numAjout" placeholder="Exemple URT-1234">
+<button class="btn grand" onclick="voirPage(3)">Ajouter</button></div>
+
+<div id="groupes" class="page">
+<button class="btn grand" onclick="voirPage(6)">+ Créer un groupe</button><br><br>
+<div id="listeGroupes"></div></div>
+
+<div id="creerGroupePage" class="page">
+<h2>Créer un groupe</h2>
+<input id="nomGroupe" placeholder="Nom du groupe">
+<input id="codeGroupe" type="password" inputmode="numeric" placeholder="Crée le code secret du groupe">
+<button class="btn grand" onclick="creerGroupe()">Créer le groupe</button>
+</div>
+
+<div id="prive" class="page"><div id="codePrive">
+<h2>Code secret Privé</h2>
+<input id="code" type="password" inputmode="numeric" placeholder="Ton code secret">
+<button class="btn grand" onclick="ouvrirPrive()">Ouvrir</button>
+</div>
+<div id="listePrive" style="display:none"></div></div>
+
+<div id="discussion" class="page"><h2 id="nomDiscussion"></h2>
+<div id="messages"></div>
+<input id="texte" placeholder="Écris un message">
+<button class="btn grand" onclick="envoyer()">Envoyer</button></div>
+
+<div id="connecter" class="page"><h2>CONNECTER</h2>
+<p>Chercher quelqu un par son numéro URTIN</p>
+<input placeholder="Numéro URTIN">
+<button class="btn grand">Se connecter</button></div>
+
+<div id="jeux" class="page"><h2>JEUX DE COMBAT</h2>
+<button class="btn grand" onclick="voirPage(16)">Multijoueur</button>
+<button class="btn grand" onclick="voirPage(17)">Moi-même</button></div>
+
+<div id="cours" class="page"><h2>LES COURS</h2>
+<div class="carte" onclick="voirPage(12)">Mécanique Auto</div>
+<div class="carte">Mécanique Générale</div><div class="carte">Électricité</div>
+<div class="carte">Médecine</div><div class="carte">Commercial et Gestion</div>
+<div class="carte">HP</div><div class="carte">Informatique</div>
+<div class="carte">Construction</div></div>
+
+<div id="mecanique" class="page"><h2>Mécanique Auto</h2>
+<div class="carte" onclick="voirPage(13)">Leçon 1 : Le moteur</div>
+<div class="carte">Leçon 2 : Les freins</div>
+<div class="carte">Leçon 3 : La batterie</div>
+<button class="btn grand">+ Ajouter un cours</button></div>
+
+<div id="moteur" class="page"><h2>Le moteur</h2>
+<p><b>1. C est quoi un moteur ?</b><br>Le moteur est une machine qui transforme l énergie calorifique en énergie mécanique.</p>
+<p><b>2. Comment ça marche ?</b><br>Admission, Compression, Explosion, Échappement.</p>
+<p><b>Question :</b> quel temps donne la force au moteur ?</p></div>
+
+<div id="profil" class="page"><h2>Mon profil</h2>
+<div class="avatar" id="avatarProfil">U</div>
+<p id="nomProfil">Mon nom</p>
+<p>Mon numéro URTIN : <b id="numProfil">URT-0001</b></p></div>
+
+<div id="createurs" class="page">
+<h2>Les créateurs</h2>
+<div class="carte">Mashau Kayau Jean</div>
+<div class="carte">Kamwenyi Tshifunga Philémon</div>
+<div class="carte">Mbay Kazad Martin</div>
+</div>
+
+<div id="joueurs" class="page"><h2>Tous les joueurs</h2>
+<p id="prets">Prêts : 1/10</p>
+<div class="vide">Aucun joueur pour le moment.</div>
+<button class="btn grand" onclick="pret()">Jouer</button></div>
+
+<div id="ville" class="page"><h2>La ville</h2>
+<canvas id="jeu" width="360" height="420"></canvas>
+<button class="btn" onclick="bouger(0,-10)">Haut</button>
+<button class="btn" onclick="bouger(-10,0)">Gauche</button>
+<button class="btn" onclick="bouger(10,0)">Droite</button>
+<button class="btn" onclick="bouger(0,10)">Bas</button>
+<button class="btn" onclick="alert(1)">Poing</button></div>
+
+<div class="createurs">
+<p><b style="color:#fff">URTIN - Messager</b></p>
+<p>Créateurs :<br>Mashau Kayau Jean<br>Kamwenyi Tshifunga Philémon<br>Mbay Kazad Martin</p>
+</div>
+</div>
+
+<script>
+var monCodePrive="";
+var groupes=[];
+var pages=["inscription","inscription","connexion","monde","ajouter","groupes","creerGroupePage","prive","discussion","connecter","jeux","cours","mecanique","moteur","profil","createurs","joueurs","ville"];
+function voirPage(n){
+var toutes=document.querySelectorAll(".page");
+for(var i=0;i<toutes.length;i++){toutes[i].classList.remove("actif");}
+document.getElementById(pages[n]).classList.add("actif");
+document.getElementById("menu").style.display="none";}
+function inscrire(){
+var nom=document.getElementById("nomInsc").value;
+var mdp=document.getElementById("mdpInsc").value;
+var cp=document.getElementById("codePriveInsc").value;
+if(nom==""||mdp==""||cp==""){alert("Remplis ton nom, ton mot de passe et ton code secret");return;}
+monCodePrive=cp;
+var num="URT-"+Math.floor(1000+Math.random()*9000);
+document.getElementById("nomProfil").textContent=nom;
+document.getElementById("avatarProfil").textContent=nom.charAt(0).toUpperCase();
+document.getElementById("numProfil").textContent=num;
+alert("Bienvenue "+nom+" ! Ton numéro URTIN : "+num);
+entrer();}
+function entrer(){
+document.getElementById("inscription").classList.remove("actif");
+document.getElementById("connexion").classList.remove("actif");
+document.getElementById("appli").style.display="block";
+voirPage(3);}
+function menu(){
+var m=document.getElementById("menu");
+if(m.style.display=="block"){m.style.display="none";}else{m.style.display="block";}}
+function afficher(){
+document.getElementById("listeMonde").innerHTML="<div class=vide>Personne pour le moment.</div>";
+document.getElementById("listePrive").innerHTML="<div class=vide>Personne dans Privé pour le moment.</div>";
+var h="";
+if(groupes.length==0){h="<div class=vide>Aucun groupe pour le moment.</div>";}
+for(var i=0;i<groupes.length;i++){
+h=h+"<div class=contact><div class=avatar>"+groupes[i].nom.charAt(0)+"</div><div><b>"+groupes[i].nom+"</b></div><button class=btn onclick=ouvrirGroupe("+i+")>Ouvrir</button></div>";}
+document.getElementById("listeGroupes").innerHTML=h;}
+function creerGroupe(){
+var nom=document.getElementById("nomGroupe").value;
+var c=document.getElementById("codeGroupe").value;
+if(nom==""||c==""){alert("Écris le nom du groupe et crée son code secret");return;}
+groupes.push({nom:nom,code:c});
+document.getElementById("nomGroupe").value="";
+document.getElementById("codeGroupe").value="";
+afficher();voirPage(5);
+alert("Groupe créé avec ton code secret");}
+function ouvrirGroupe(i){
+var c=prompt("Code secret du groupe "+groupes[i].nom);
+if(c==groupes[i].code){parler(groupes[i].nom);}else{alert("Code faux");}}
+function ouvrirPrive(){
+var c=document.getElementById("code").value;
+if(c==monCodePrive&&monCodePrive!=""){
+document.getElementById("codePrive").style.display="none";
+document.getElementById("listePrive").style.display="block";
+}else{alert("Code faux");}}
+function parler(nom){
+document.getElementById("nomDiscussion").textContent=nom;
+document.getElementById("messages").innerHTML="";
+voirPage(8);}
+function envoyer(){
+var t=document.getElementById("texte");
+if(t.value==""){return;}
+document.getElementById("messages").innerHTML+="<div class='msg moi'>"+t.value+" V</div>";
+t.value="";}
+var nbPrets=1;
+function pret(){nbPrets++;document.getElementById("prets").textContent="Prêts : "+nbPrets+"/10";if(nbPrets>=2){voirPage(17);}}
+var x=170;var y=200;
+function dessiner(){
+var c=document.getElementById("jeu").getContext("2d");
+c.fillStyle="#7ec850";c.fillRect(0,0,360,420);
+c.fillStyle="#888888";c.fillRect(0,190,360,50);c.fillRect(155,0,50,420);
+c.fillStyle="#1e88c7";c.beginPath();c.arc(x,y,16,0,7);c.fill();}
+function bouger(dx,dy){x=x+dx;y=y+dy;dessiner();}
+afficher();dessiner();
+</script></body></html>
