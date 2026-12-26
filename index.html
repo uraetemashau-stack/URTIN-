@@ -6,9 +6,9 @@
 <title>URTIN</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#fff;color:#111}
+body{margin:0;background:#fff;color:#111;padding-bottom:80px}
 .page{max-width:480px;margin:0 auto;padding:24px 20px}
-h1{text-align:center;color:#7c3aed;letter-spacing:2px}
+h1{text-align:center;color:#7c3aed;letter-spacing:2px;margin:10px 0}
 h2{text-align:center}
 .photo{width:120px;height:120px;border-radius:50%;background:#ede9fe;border:3px solid #7c3aed;margin:20px auto;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;font-size:40px}
 .photo img{width:100%;height:100%;object-fit:cover}
@@ -18,30 +18,33 @@ input:focus{border-color:#7c3aed}
 .codes{display:flex;gap:12px;justify-content:center}
 .codes input{width:62px;height:62px;padding:0;text-align:center;font-size:26px;font-weight:bold;border:2px solid #ddd;border-radius:14px;outline:none}
 .codes input:focus{border-color:#7c3aed}
-button{width:100%;padding:16px;margin-top:26px;background:#7c3aed;color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:bold;cursor:pointer}
-.hidden{display:none}
-.user{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid #eee;border-radius:16px;margin-top:14px}
+button{width:100%;padding:16px;margin-top:20px;background:#7c3aed;color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:bold;cursor:pointer}
+.rouge{background:#dc2626}
+.hidden{display:none!important}
+.user{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid #eee;border-radius:16px;margin-top:14px;cursor:pointer;background:#fff}
 .user img{width:56px;height:56px;border-radius:50%;object-fit:cover}
-.avatar{width:56px;height:56px;border-radius:50%;background:#ede9fe;display:flex;align-items:center;justify-content:center;font-size:24px}
+.avatar{width:56px;height:56px;min-width:56px;border-radius:50%;background:#ede9fe;display:flex;align-items:center;justify-content:center;font-size:24px}
 .small{color:#666;font-size:14px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #eee;display:flex;justify-content:space-around;padding:10px 0;z-index:10}
+.nav div{text-align:center;font-size:13px;cursor:pointer;color:#666}
+.nav .actif{color:#7c3aed;font-weight:bold}
+.nav span{display:block;font-size:24px}
+.bulle{background:#ede9fe;padding:12px 14px;border-radius:16px;margin:10px 0;max-width:85%}
+.moi{background:#7c3aed;color:#fff;margin-left:auto}
 </style>
 </head>
 <body>
 
-<div class="page" id="inscription">
+<div class="page" id="page-inscription">
   <h1>URTIN</h1>
   <h2>Créer ton compte</h2>
-
   <div class="photo" id="photoBox">📷</div>
   <input type="file" id="photoInput" accept="image/*" class="hidden">
   <p style="text-align:center" class="small">Choisir ta photo</p>
-
   <label>Ton nom</label>
   <input type="text" id="nom" placeholder="Écris ton nom">
-
   <label>Ton numéro</label>
   <input type="tel" id="numero" placeholder="+243 ...">
-
   <label style="text-align:center">Ton code secret</label>
   <div class="codes">
     <input type="tel" maxlength="1" inputmode="numeric">
@@ -49,34 +52,53 @@ button{width:100%;padding:16px;margin-top:26px;background:#7c3aed;color:#fff;bor
     <input type="tel" maxlength="1" inputmode="numeric">
     <input type="tel" maxlength="1" inputmode="numeric">
   </div>
-
   <button id="btn">S'ENREGISTRER</button>
 </div>
 
-<div class="page hidden" id="accueil">
+<div class="page hidden" id="page-accueil">
   <h1>URTIN</h1>
   <h2>Tout le monde</h2>
   <div id="liste"></div>
 </div>
 
+<div class="page hidden" id="page-messages">
+  <h1>URTIN</h1>
+  <h2 id="titreChat">Messages</h2>
+  <div id="chat"></div>
+  <input type="text" id="texte" placeholder="Écris ton message">
+  <button id="envoyer">ENVOYER</button>
+</div>
+
+<div class="page hidden" id="page-profil">
+  <h1>URTIN</h1>
+  <h2>Mon profil</h2>
+  <div id="profil"></div>
+  <button class="rouge" id="deconnexion">DÉCONNEXION</button>
+</div>
+
+<div class="nav hidden" id="nav">
+  <div id="nav-accueil" class="actif"><span>🏠</span>Tout le monde</div>
+  <div id="nav-messages"><span>💬</span>Messages</div>
+  <div id="nav-profil"><span>👤</span>Profil</div>
+</div>
+
 <script>
 let photoData = "";
+let utilisateur = null;
+try { utilisateur = JSON.parse(localStorage.getItem('urtin_user')); } catch(e) {}
+
 const photoBox = document.getElementById('photoBox');
 const photoInput = document.getElementById('photoInput');
-
 photoBox.onclick = () => photoInput.click();
 photoInput.onchange = () => {
   const file = photoInput.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = e => {
-    photoData = e.target.result;
-    photoBox.innerHTML = '<img src="' + photoData + '">';
-  };
+  reader.onload = e => { photoData = e.target.result; photoBox.innerHTML = '<img src="' + photoData + '">'; };
   reader.readAsDataURL(file);
 };
 
-// Code secret : sauter automatiquement à la case suivante
+// Code secret : saut automatique
 const boxes = [...document.querySelectorAll('.codes input')];
 boxes.forEach((box, i) => {
   box.addEventListener('input', () => {
@@ -88,48 +110,73 @@ boxes.forEach((box, i) => {
   });
 });
 
+function afficherPage(nomPage) {
+  ['inscription','accueil','messages','profil'].forEach(p => {
+    document.getElementById('page-' + p).classList.toggle('hidden', p !== nomPage);
+    const navBtn = document.getElementById('nav-' + p);
+    if (navBtn) navBtn.classList.toggle('actif', p === nomPage);
+  });
+  document.getElementById('nav').classList.toggle('hidden', nomPage === 'inscription');
+}
+
+function carteUser(u, clic) {
+  const div = document.createElement('div');
+  div.className = 'user';
+  if (u.photoData) {
+    const img = document.createElement('img'); img.src = u.photoData; div.appendChild(img);
+  } else {
+    const av = document.createElement('div'); av.className = 'avatar'; av.textContent = '👤'; div.appendChild(av);
+  }
+  const infos = document.createElement('div');
+  const b = document.createElement('b'); b.textContent = u.nom;
+  const s = document.createElement('div'); s.className = 'small'; s.textContent = u.numero;
+  infos.appendChild(b); infos.appendChild(s); div.appendChild(infos);
+  if (clic) div.onclick = clic;
+  return div;
+}
+
+function ouvrirApp() {
+  const liste = document.getElementById('liste');
+  liste.innerHTML = '';
+  liste.appendChild(carteUser(utilisateur, () => afficherPage('profil')));
+  document.getElementById('profil').innerHTML = '';
+  document.getElementById('profil').appendChild(carteUser(utilisateur));
+  afficherPage('accueil');
+}
+
 document.getElementById('btn').onclick = () => {
   const nom = document.getElementById('nom').value.trim();
   const numero = document.getElementById('numero').value.trim();
   const code = boxes.map(b => b.value).join('');
-
-  if (!nom || !numero || code.length < 4) {
-    alert('Remplis ton nom, ton numéro et les 4 chiffres du code.');
-    return;
-  }
-
-  try {
-    localStorage.setItem('urtin_user', JSON.stringify({nom, numero, code, photoData}));
-  } catch(e) {}
-
-  document.getElementById('inscription').classList.add('hidden');
-  document.getElementById('accueil').classList.remove('hidden');
-
-  const liste = document.getElementById('liste');
-  liste.innerHTML = '<div class="user"></div>';
-  const userDiv = liste.firstChild;
-
-  if (photoData) {
-    const img = document.createElement('img');
-    img.src = photoData;
-    userDiv.appendChild(img);
-  } else {
-    const av = document.createElement('div');
-    av.className = 'avatar';
-    av.textContent = '👤';
-    userDiv.appendChild(av);
-  }
-
-  const infos = document.createElement('div');
-  const b = document.createElement('b');
-  b.textContent = nom;
-  const small = document.createElement('div');
-  small.className = 'small';
-  small.textContent = numero;
-  infos.appendChild(b);
-  infos.appendChild(small);
-  userDiv.appendChild(infos);
+  if (!nom || !numero || code.length < 4) { alert('Remplis ton nom, ton numéro et les 4 chiffres du code.'); return; }
+  utilisateur = {nom, numero, code, photoData};
+  try { localStorage.setItem('urtin_user', JSON.stringify(utilisateur)); } catch(e) {}
+  ouvrirApp();
 };
+
+document.getElementById('deconnexion').onclick = () => {
+  localStorage.removeItem('urtin_user');
+  utilisateur = null;
+  boxes.forEach(b => b.value = '');
+  afficherPage('inscription');
+};
+
+document.getElementById('nav-accueil').onclick = () => afficherPage('accueil');
+document.getElementById('nav-messages').onclick = () => afficherPage('messages');
+document.getElementById('nav-profil').onclick = () => afficherPage('profil');
+
+document.getElementById('envoyer').onclick = () => {
+  const texte = document.getElementById('texte');
+  if (!texte.value.trim()) return;
+  const bulle = document.createElement('div');
+  bulle.className = 'bulle moi';
+  bulle.textContent = texte.value.trim();
+  document.getElementById('chat').appendChild(bulle);
+  texte.value = '';
+};
+
+if (utilisateur && utilisateur.nom) ouvrirApp();
+else afficherPage('inscription');
 </script>
 </body>
 </html>
