@@ -2,88 +2,203 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>URTIN - Messager</title>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+OneSignalDeferred.push(async function(OneSignal) {
+  await OneSignal.init({
+    appId: "7a915e2e-a0b8-4a1c-b332-56de01e1fac1",
+  });
+});
+</script>
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#f7f7f8;color:#111}
-header{background:#000;color:#fff;padding:16px;font-size:22px;font-weight:bold}
-header span{font-weight:normal}
-.page{max-width:480px;margin:auto;background:#fff;padding:24px 20px}
-h1{text-align:center;margin:6px 0;font-size:32px}
-.sous{text-align:center;color:#666;margin-bottom:24px}
-.photo{width:150px;height:150px;margin:auto;border:2px dashed #c4b5fd;border-radius:50%;background:#f3f4f6;display:flex;align-items:center;justify-content:center;font-size:64px;color:#6d28d9;position:relative;cursor:pointer}
-.photo img{width:100%;height:100%;border-radius:50%;object-fit:cover}
-.plus{position:absolute;right:2px;bottom:8px;width:38px;height:38px;background:#6d28d9;color:#fff;border-radius:50%;font-size:26px;display:flex;align-items:center;justify-content:center}
-.choisir{text-align:center;font-weight:bold;font-size:20px;margin:14px 0 2px}
-.format{text-align:center;color:#999;font-size:14px}
-label{font-weight:bold;display:block;margin:24px 0 8px}
-.champ{display:flex;align-items:center;gap:10px;border:1px solid #e5e7eb;border-radius:14px;padding:14px;box-shadow:0 2px 8px #0001}
-.champ input{border:0;outline:0;font-size:17px;width:100%}
-.pays{background:#f3f4f6;border:1px solid #e5e7eb;border-radius:10px;padding:6px 8px;font-weight:bold;white-space:nowrap}
-.aide{color:#777;font-size:14px;margin-top:8px}
-.codes{display:flex;gap:12px}
-.codes input{flex:1;height:72px;border:1px solid #ddd;border-radius:14px;text-align:center;font-size:28px;font-weight:bold;outline:none}
-button{width:100%;padding:18px;margin-top:26px;background:#6d28d9;color:#fff;border:0;border-radius:16px;font-size:18px;font-weight:bold;cursor:pointer}
-.conditions{text-align:center;color:#666;font-size:14px}
-.conditions b{color:#6d28d9}
-footer{text-align:center;padding:24px;color:#888;letter-spacing:3px;font-size:13px}
-footer b{color:#111;font-size:24px;letter-spacing:0}
-.hidden{display:none}
+*{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
+body{background:#ddd;display:flex;justify-content:center}
+#app{width:100%;max-width:430px;height:100vh;background:#fff;display:flex;flex-direction:column;position:relative;overflow:hidden}
+header{background:#000;color:#fff;padding:14px;font-size:20px;font-weight:bold;display:flex;align-items:center;gap:10px}
+header .sp{flex:1}
+.icon{background:none;border:none;color:#fff;font-size:22px;cursor:pointer}
+.screen{display:none;flex:1;flex-direction:column;overflow-y:auto;padding:20px}
+.screen.on{display:flex}
+h2{margin-bottom:18px}
+input[type=text],input[type=tel]{width:100%;padding:14px;border:1px solid #bbb;border-radius:10px;margin-bottom:14px;font-size:16px}
+.btn{background:#7b2ff7;color:#fff;border:none;width:100%;padding:15px;border-radius:10px;font-size:17px;font-weight:bold;cursor:pointer}
+.btn2{background:#fff;color:#7b2ff7;border:2px solid #7b2ff7}
+.codes{display:flex;gap:12px;justify-content:center;margin:25px 0}
+.codes input{width:58px;height:65px;text-align:center;font-size:28px;border:2px solid #7b2ff7;border-radius:12px;text-transform:uppercase}
+.tabs{display:flex;border-top:1px solid #ccc}
+.tabs button{flex:1;padding:15px;border:none;background:#fff;font-size:16px;cursor:pointer}
+.tabs button.on{color:#7b2ff7;font-weight:bold;border-top:3px solid #7b2ff7}
+.item{display:flex;align-items:center;gap:14px;padding:14px 4px;border-bottom:1px solid #eee;cursor:pointer}
+.avatar{width:52px;height:52px;border-radius:50%;background:#7b2ff7;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+#pencil{position:absolute;right:20px;bottom:85px;width:60px;height:60px;border-radius:50%;background:#7b2ff7;color:#fff;border:none;font-size:26px;cursor:pointer;box-shadow:0 4px 12px #999}
+#menu,#attach{display:none;position:absolute;left:15px;right:15px;bottom:160px;background:#fff;border-radius:16px;box-shadow:0 4px 25px #888;padding:10px;z-index:5}
+#menu button{display:block;width:100%;text-align:left;padding:15px;border:none;background:#fff;font-size:17px;cursor:pointer}
+#attach{bottom:80px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;text-align:center;padding:12px}
+.grid div{cursor:pointer;font-size:15px}
+.grid span{display:flex;width:62px;height:62px;margin:0 auto 7px;border-radius:50%;align-items:center;justify-content:center;font-size:28px;color:#fff}
+#messages{flex:1;overflow-y:auto;padding:15px;background:#f3efff;display:flex;flex-direction:column;gap:9px}
+.msg{max-width:78%;padding:11px 14px;border-radius:16px;background:#fff;align-self:flex-start;word-break:break-word}
+.msg.me{background:#7b2ff7;color:#fff;align-self:flex-end}
+.msg img,.msg video{max-width:100%;border-radius:10px}
+#bar{display:none;align-items:center;gap:6px;padding:9px;background:#fff}
+#bar .box{flex:1;display:flex;align-items:center;border:1px solid #ccc;border-radius:25px;padding:0 8px}
+#bar input{flex:1;border:none;outline:none;padding:12px 5px;font-size:16px;min-width:0}
+#bar button{background:none;border:none;font-size:23px;cursor:pointer}
+#send{background:#7b2ff7!important;color:#fff;width:50px;height:50px;border-radius:50%;flex-shrink:0}
+.check{margin-left:auto;width:24px;height:24px;accent-color:#7b2ff7}
+.small{color:#666;font-size:14px;margin-top:5px}
+#gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#gallery img,#gallery video{width:100%;height:115px;object-fit:cover;cursor:pointer}
+.filter{display:flex;gap:10px;margin-bottom:14px}
+.filter button{flex:1;padding:11px;border-radius:20px;border:1px solid #7b2ff7;background:#fff;color:#7b2ff7;cursor:pointer}
+.filter button.on{background:#7b2ff7;color:#fff}
 </style>
 </head>
 <body>
-<header>URTIN <span>| - Messager</span></header>
-<div class="page">
-<h1>Cree ton compte</h1>
-<p class="sous">Rejoins URTIN Messager en quelques secondes</p>
-<div class="photo" id="photoBox">👤<div class="plus">+</div></div>
-<input type="file" id="photoInput" accept="image/*" class="hidden">
-<p class="choisir">Choisir ta photo</p>
-<p class="format">Format JPG ou PNG</p>
-<label>Ton Nom</label>
-<div class="champ">👤<input id="nom" placeholder="Ex : Nathan Urtin"></div>
-<label>Ton Numero URTIN</label>
-<div class="champ"><span class="pays">🇨🇩 +243</span><input id="numero" inputmode="tel" placeholder="812 345 678">📞</div>
-<p class="aide">Ton numéro unique pour être contacté sur URTIN.</p>
-<label>CODE SECRET 🔒 <span style="color:#6d28d9">Privé</span></label>
-<div class="codes" id="codes">
-<input maxlength="1" inputmode="numeric">
-<input maxlength="1" inputmode="numeric">
-<input maxlength="1" inputmode="numeric">
-<input maxlength="1" inputmode="numeric">
+<div id="app">
+<header>
+<button class="icon" id="back" onclick="retour()" style="display:none">←</button>
+<div>URTIN <span style="color:#b388ff">|</span> - Messager</div>
+<div class="sp"></div>
+<button class="icon" id="callBtn" onclick="alert('Appel normal...')" style="display:none">📞</button>
+<button class="icon" id="videoBtn" onclick="alert('Appel vidéo...')" style="display:none">📹</button>
+</header>
+
+<section class="screen on" id="s-inscription">
+<h2>Inscription</h2>
+<input type="text" id="nom" placeholder="Ton nom">
+<input type="tel" id="numero" placeholder="Ton numéro de téléphone">
+<button class="btn" onclick="inscrire()">S'inscrire</button>
+<p class="small">Un code de confirmation va t'être envoyé.</p>
+</section>
+
+<section class="screen" id="s-confirm">
+<h2>Code de confirmation</h2>
+<p>Écris le code reçu. Chiffres ou lettres, la barre saute toute seule.</p>
+<div class="codes"></div>
+<button class="btn" onclick="confirmer()">Confirmer</button>
+</section><section class="screen" id="s-monde" style="padding:0">
+<div id="listeMonde"></div>
+</section>
+
+<section class="screen" id="s-prive" style="padding:0">
+<div id="listePrive"></div>
+</section>
+
+<section class="screen" id="s-groupe">
+<h2>Nouveau groupe</h2>
+<div class="item" onclick="document.getElementById('photoGroupe').click()">
+<div class="avatar" id="apercuGroupe">📷</div><div>Photo du groupe</div>
 </div>
-<p class="aide">Code privé à 4 chiffres pour sécuriser ton compte. 👁</p>
-<button id="btn">👤+ S'ENREGISTRER</button>
-<p class="conditions">En t'inscrivant, tu acceptes les <b>conditions d'utilisation</b> d'URTIN.</p>
+<input type="file" id="photoGroupe" accept="image/*" hidden onchange="photoChoisie(event)">
+<input type="text" id="nomGroupe" placeholder="Nom du groupe" style="margin-top:16px">
+<p><b>Ajouter des personnes</b></p>
+<div id="listeAjout"></div>
+<p style="margin-top:18px"><b>Code secret du groupe</b></p>
+<p class="small">4 chiffres ou lettres. Il sera envoyé automatiquement aux personnes ajoutées.</p>
+<div class="codes" id="codeGroupe"></div>
+<button class="btn" onclick="creerGroupe()">Créer le groupe</button>
+</section>
+
+<section class="screen" id="s-entrer">
+<h2>Code secret du groupe</h2>
+<p>Écris les 4 chiffres ou lettres du code.</p>
+<div class="codes" id="codeEntrer"></div>
+<button class="btn" onclick="entrerGroupe()">Entrer dans le groupe</button>
+</section>
+
+<section class="screen" id="s-chat" style="padding:0">
+<div id="messages"></div>
+</section>
+
+<section class="screen" id="s-media">
+<div class="filter">
+<button class="on" onclick="filtrer('tout',this)">Tout</button>
+<button onclick="filtrer('photo',this)">Photos</button>
+<button onclick="filtrer('video',this)">Vidéos</button>
 </div>
-<footer>CREATEURS - <span style="color:#6d28d9">URTIN</span><br><br><b>URTIN</b><br>Messager sécurisé et privé</footer><script>
-var photoData="";
-var box=document.getElementById("photoBox");
-var input=document.getElementById("photoInput");
-box.onclick=function(){input.click();};
-input.onchange=function(){
-var f=input.files[0];if(!f)return;
-var r=new FileReader();
-r.onload=function(e){photoData=e.target.result;box.innerHTML="<img src=\""+photoData+"\">";};
-r.readAsDataURL(f);};
-var cases=[].slice.call(document.querySelectorAll("#codes input"));
-cases.forEach(function(c,i){
-c.addEventListener("input",function(){
-c.value=c.value.replace(/[^0-9]/g,"").slice(-1);
-if(c.value&&i<3)cases[i+1].focus();});
-c.addEventListener("keydown",function(e){
-if(e.key==="Backspace"&&!c.value&&i>0)cases[i-1].focus();});});
-document.getElementById("btn").onclick=function(){
-var nom=document.getElementById("nom").value.trim();
-var numero=document.getElementById("numero").value.trim();
-var code=cases.map(function(c){return c.value;}).join("");
-if(!nom){alert("Écris ton nom.");return;}
-if(!numero){alert("Écris ton numéro.");return;}
-if(code.length<4){alert("Écris le code secret : 4 chiffres.");return;}
-var user={nom:nom,numero:"+243 "+numero,code:code,photoData:photoData};
-try{localStorage.setItem("urtin_user",JSON.stringify(user));}catch(e){}
-alert("Bienvenue "+nom+" ! Inscription réussie.");};
-</script>
-</body>
-</html>
+<button class="btn btn2" onclick="document.getElementById('fichierMedia').click()">📷 Appareil photo / Choisir</button>
+<input type="file" id="fichierMedia" accept="image/*,video/*" multiple hidden onchange="mediaChoisi(event)">
+<p class="small" style="margin:12px 0">Les photos et les vidéos sortent ensemble. Tu peux en choisir plusieurs.</p>
+<div id="gallery"></div>
+</section>
+
+<div id="menu">
+<button onclick="ouvrirGroupe()">👥 Nouveau groupe</button>
+<button onclick="alert('Choisis une personne dans Tout le monde')">💬 Nouvelle discussion</button>
+</div>
+
+<div id="attach">
+<div class="grid">
+<div onclick="joindre('document')"><span style="background:#7b2ff7">📄</span>Document</div>
+<div onclick="aller('s-media')"><span style="background:#e91e63">🖼️</span>Photos et vidéos</div>
+<div onclick="joindre('audio')"><span style="background:#ff9800">🎵</span>Audio</div>
+<div onclick="envoyerTexte('�<script>
+let historique=[],personnes=[],groupes=[];
+let groupeActuel=null,photoGroupeData='',medias=[],moi=null;
+
+function faireCodes(el){
+ el.innerHTML='';
+ for(let i=0;i<4;i++){
+  let inp=document.createElement('input');
+  inp.maxLength=1;inp.autocomplete='off';
+  inp.oninput=()=>{inp.value=inp.value.replace(/[^a-zA-Z0-9]/g,'').toUpperCase();
+   if(inp.value&&inp.nextElementSibling)inp.nextElementSibling.focus();};
+  inp.onkeydown=e=>{if(e.key==='Backspace'&&!inp.value&&inp.previousElementSibling)inp.previousElementSibling.focus();};
+  el.appendChild(inp);
+ }
+}
+document.querySelectorAll('.codes').forEach(faireCodes);
+function lireCode(id){return [...document.querySelectorAll('#'+id+' input')].map(i=>i.value).join('');}
+
+function aller(id){
+ let actuel=document.querySelector('.screen.on');
+ if(actuel&&actuel.id!==id)historique.push(actuel.id);
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+ document.getElementById(id).classList.add('on');
+ let principal=(id==='s-monde'||id==='s-prive');
+ document.getElementById('tabs').style.display=principal?'flex':'none';
+ document.getElementById('pencil').style.display=(id==='s-prive')?'block':'none';
+ document.getElementById('back').style.display=principal||id==='s-inscription'?'none':'block';
+ let chat=(id==='s-chat');
+ document.getElementById('bar').style.display=chat?'flex':'none';
+ document.getElementById('callBtn').style.display=chat?'block':'none';
+ document.getElementById('videoBtn').style.display=chat?'block':'none';
+ document.getElementById('menu').style.display='none';
+ document.getElementById('attach').style.display='none';
+}
+function retour(){let p=historique.pop();if(p)allerSans(p);}
+function allerSans(id){let h=historique;aller(id);historique=h;}
+function onglet(t){
+ document.getElementById('tabMonde').classList.toggle('on',t==='monde');
+ document.getElementById('tabPrive').classList.toggle('on',t==='prive');
+ allerSans(t==='monde'?'s-monde':'s-prive');historique=[];
+}
+function basculer(id){let e=document.getElementById(id);e.style.display=e.style.display==='block'?'none':'block';}
+
+function inscrire(){
+ let nom=document.getElementById('nom').value.trim();
+ let numero=document.getElementById('numero').value.trim();
+ if(!nom||!numero)return alert('Écris ton nom et ton numéro');
+ moi={nom,numero};
+ localStorage.setItem('urtin_moi',JSON.stringify(moi));
+ aller('s-confirm');
+ document.querySelector('#s-confirm .codes input').focus();
+}
+async function confirmer(){
+ let code=[...document.querySelectorAll('#s-confirm .codes input')].map(i=>i.value).join('');
+ if(code.length<4)return alert('Écris les 4 cases du code');
+ if(window.sauverUtilisateur)await window.sauverUtilisateur(moi);
+ onglet('monde');
+}
+function ligne(p,action,extra=''){
+ return `<div class="item" onclick="${action}"><div class="avatar">${p.photo?`<img src="${p.photo}">`:'👤'}</div><div><b>${p.nom}</b><div class="small">${p.numero||p.sous||''}</div></div>${extra}</div>`;
+}
+function afficherMonde(){
+ document.getElementById('listeMonde').innerHTML=
+  personnes.map((p,i)=>ligne(p,`ouvrirChat('${p.nom}')`)).join('')||�
