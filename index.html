@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>URTIN - Messager</title>
+<style>
+body{margin:0;font-family:Arial;background:#0b0014;color:#fff}
+header{background:#1a0033;padding:14px;display:flex;justify-content:space-between}
+.logo{font-size:24px;font-weight:bold;color:#b366ff}
+.tabs{display:flex;background:#15002b}
+.tabs button{flex:1;padding:13px;background:none;border:none;color:#aaa}
+.tabs button.actif{color:#fff;border-bottom:3px solid #8a2be2}
+.page{display:none;padding:15px}.page.actif{display:block}
+.contact{display:flex;align-items:center;gap:12px;background:#1c0535;padding:12px;border-radius:14px;margin-bottom:10px}
+.avatar{width:50px;height:50px;border-radius:50%;background:#8a2be2;display:flex;align-items:center;justify-content:center;font-size:20px}
+.btn{background:#8a2be2;color:#fff;border:none;padding:10px 16px;border-radius:20px;margin-left:auto}
+.vert{color:#2ecc71;font-size:13px}.gris{color:#999;font-size:13px}
+input{width:100%;padding:13px;margin:8px 0;border-radius:12px;border:1px solid #8a2be2;background:#15002b;color:#fff;box-sizing:border-box}
+.grand{width:100%;padding:15px;font-size:17px;margin-top:10px}
+#menu{display:none;position:absolute;right:10px;top:60px;background:#2a0052;border-radius:14px;padding:10px;z-index:9}
+#menu button{display:block;width:200px;padding:13px;background:none;border:none;color:#fff;text-align:left;font-size:16px}
+.carte{background:#1c0535;padding:18px;border-radius:16px;margin-bottom:12px;font-size:18px}
+.msg{max-width:75%;padding:11px;border-radius:16px;margin:8px 0}
+.moi{background:#8a2be2;margin-left:auto}
+canvas{background:#12351c;width:100%;border-radius:14px}
+.createurs{padding:20px;text-align:center;color:#999}
+</style></head><body>
+<header><div class="logo">URTIN</div><div style="font-size:24px" onclick="menu()">&#8942;</div></header>
+<div id="menu">
+<button onclick="voir('jeux')">JEUX</button>
+<button onclick="voir('connecter')">CONNECTER</button>
+<button onclick="voir('cours')">LES COURS</button>
+<button onclick="voir('profil')">Mon profil</button>
+<button onclick="voir('createurs')">Les créateurs</button></div>
+<div class="tabs">
+<button class="actif" onclick="voir('monde')">Tout le monde</button>
+<button onclick="voir('groupes')">Groupes</button>
+<button onclick="voir('prive')">Privé</button></div>
+
+<div id="monde" class="page actif">
+<button class="btn grand" onclick="voir('ajouter')">+ Ajouter un numéro URTIN</button><br><br>
+<div id="listeMonde"></div></div>
+
+<div id="ajouter" class="page"><h2>Ajouter un numéro URTIN</h2>
+<input id="numAjout" placeholder="Exemple URT-1234">
+<button class="btn grand" onclick="alert('Numéro cherché : '+numAjout.value);voir('monde')">Ajouter</button></div>
+
+<div id="groupes" class="page">
+<button class="btn grand" onclick="creerGroupe()">+ Créer un groupe</button><br><br>
+<div id="listeGroupes"></div></div>
+
+<div id="prive" class="page"><div id="codePrive">
+<h2>Code secret Privé</h2>
+<input id="code" type="password" inputmode="numeric" placeholder="Ton code secret">
+<button class="btn grand" onclick="ouvrirPrive()">Ouvrir</button>
+<p class="gris">Essai : le code est 1234</p></div>
+<div id="listePrive" style="display:none"></div></div>
+
+<div id="discussion" class="page"><h2 id="nomDiscussion"></h2>
+<div id="messages"></div>
+<input id="texte" placeholder="Écris un message">
+<button class="btn grand" onclick="envoyer()">Envoyer</button></div>
+
+<div id="connecter" class="page"><h2>CONNECTER</h2>
+<p>Chercher quelqu'un par son numéro URTIN</p>
+<input placeholder="Numéro URTIN">
+<button class="btn grand">Se connecter</button></div>
+
+<div id="cours" class="page"><h2>LES COURS</h2>
+<div class="carte" onclick="voir('mecanique')">Mécanique Auto</div>
+<div class="carte">Mécanique Générale</div><div class="carte">Électricité</div>
+<div class="carte">Médecine</div><div class="carte">Commercial et Gestion</div>
+<div class="carte">HP</div><div class="carte">Informatique</div>
+<div class="carte">Construction</div></div>
+
+<div id="mecanique" class="page"><h2>Mécanique Auto</h2>
+<div class="carte" onclick="voir('moteur')">Leçon 1 : Le moteur</div>
+<div class="carte">Leçon 2 : Les freins</div>
+<div class="carte">Leçon 3 : La batterie</div>
+<button class="btn grand">+ Ajouter un cours</button></div>
+
+<div id="moteur" class="page"><h2>Le moteur</h2>
+<p><b>1. C'est quoi un moteur ?</b><br>Le moteur est une machine qui transforme l'énergie calorifique en énergie mécanique.</p>
+<p><b>2. Comment ça marche ?</b><br>Admission, Compression, Explosion, Échappement. C'est l'explosion qui donne la force.</p>
+<p><b>Résumé :</b> chaleur, puis mouvement, puis les roues tournent.</p>
+<p><b>Question :</b> quel temps donne la force au moteur ?</p></div>
+
+<div id="jeux" class="page"><h2>JEUX DE COMBAT</h2>
+<button class="btn grand" onclick="voir('joueurs')">Multijoueur</button>
+<button class="btn grand" onclick="voir('ville')">Moi-même</button></div>
+
+<div id="joueurs" class="page"><h2>Tous les joueurs</h2>
+<p id="prets">Prêts : 1/10</p><div id="listeJoueurs"></div>
+<button class="btn grand" onclick="pret()">Jouer</button></div>
+
+<div id="ville" class="page"><h2>La ville</h2>
+<canvas id="jeu" width="360" height="420"></canvas>
+<button class="btn" onclick="bouger(0,-10)">Haut</button>
+<button class="btn" onclick="bouger(-10,0)">Gauche</button>
+<button class="btn" onclick="bouger(10,0)">Droite</button>
+<button class="btn" onclick="bouger(0,10)">Bas</button>
+<button class="btn" onclick="alert('Poing !')">Poing</button></div>
+
+<div id="profil" class="page"><h2>Mon profil</h2>
+<div class="avatar">U</div><p>Mon numéro URTIN : <b>URT-0001</b></p></div>
+
+<div id="createurs" class="page">
+<h2>Les créateurs</h2>
+<div class="carte">Mashau Kayau Jean</div>
+<div class="carte">Kamwenyi Tshifunga Philémon</div>
+<div class="carte">Mbay Kazad Martin</div>
+</div>
+
+<div class="createurs">
+<p><b style="color:#b366ff">URTIN - Messager</b></p>
+<p>Créateurs :<br>
+Mashau Kayau Jean<br>
+Kamwenyi Tshifunga Philémon<br>
+Mbay Kazad Martin</p>
+</div>
+
+<script>
+let gens=[{nom:"Maman",enLigne:true,prive:true},{nom:"Jean",enLigne:true,prive:true},
+{nom:"Lina",enLigne:false,prive:false},{nom:"Paul",enLigne:true,prive:false}];
+let groupes=[{nom:"Famille"},{nom:"Mécanique Auto"}];
+function voir(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('actif'));
+document.getElementById(id).classList.add('actif');document.getElementById('menu').style.display='none';}
+function menu(){let m=document.getElementById('menu');m.style.display=m.style.display=='block'?'none':'block';}
+function ligne(g,b,action){return `<div class="contact"><div class="avatar">${g.nom[0]}</div>
+<div><b>${g.nom}</b><br><span class="${g.enLigne?'vert':'gris'}">${g.enLigne?'En ligne':'Hors ligne'}</span></div>
+<button class="btn" onclick="${action}">${b}</button></div>`;}
+function afficher(){
+listeMonde.innerHTML=gens.map((g,i)=>ligne(g,g.prive?'Ajouté':'Ajouter',`ajouterPrive(${i})`)).join('');
+listePrive.innerHTML=gens.filter(g=>g.prive).map(g=>ligne(g,'Parler',`parler('${g.nom}')`)).join('');
+listeGroupes.innerHTML=groupes.map(g=>ligne({nom:g.nom,enLigne:true},'Ouvrir',`parler('${g.nom}')`)).join('');
+listeJoueurs.innerHTML=gens.map(g=>ligne(g,g.enLigne?'Prêt':'Pas encore','')).join('');}
+function ajouterPrive(i){gens[i].prive=true;afficher();alert(gens[i].nom+' ajouté dans Privé');}
+function creerGroupe(){let nom=prompt('Nom du groupe');if(!nom)return;
+let c=prompt('Crée le code secret du groupe');if(!c)return;
+groupes.push({nom:nom});afficher();alert('Groupe créé avec son code secret');}
+function ouvrirPrive(){if(code.value=='1234'){codePrive.style.display='none';listePrive.style.display='block';}
+else alert('Code faux');}
+function parler(nom){nomDiscussion.textContent=nom;messages.innerHTML='';voir('discussion');}
+function envoyer(){if(!texte.value)return;
+messages.innerHTML+=`<div class="msg moi">${texte.value} V</div>`;texte.value='';}
+let nbPrets=1;
+function pret(){nbPrets++;prets.textContent='Prêts : '+nbPrets+'/10';if(nbPrets>=2)voir('ville');}
+let x=170,y=200;
+function dessiner(){let c=jeu.getContext('2d');c.fillStyle='#12351c';c.fillRect(0,0,360,420);
+c.fillStyle='#555';c.fillRect(0,190,360,50);c.fillRect(155,0,50,420);
+c.fillStyle='#8a2be2';c.beginPath();c.arc(x,y,16,0,7);c.fill();
+c.fillStyle='#fff';c.fillText('Moi',x-12,y-24);}
+function bouger(dx,dy){x+=dx;y+=dy;dessiner();}
+afficher();dessiner();
+</script></body></html>
