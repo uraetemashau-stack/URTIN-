@@ -1,4 +1,63 @@
-<script>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>URTIN - Messager</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f7f7f8;color:#111}
+header{background:#000;color:#fff;padding:16px;font-size:22px;font-weight:bold}
+header span{font-weight:normal}
+.page{max-width:480px;margin:auto;background:#fff;padding:24px 20px}
+h1{text-align:center;margin:6px 0;font-size:32px}
+.sous{text-align:center;color:#666;margin-bottom:24px}
+.photo{width:150px;height:150px;margin:auto;border:2px dashed #c4b5fd;border-radius:50%;background:#f3f4f6;display:flex;align-items:center;justify-content:center;font-size:64px;color:#6d28d9;position:relative;cursor:pointer}
+.photo img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.plus{position:absolute;right:2px;bottom:8px;width:38px;height:38px;background:#6d28d9;color:#fff;border-radius:50%;font-size:26px;display:flex;align-items:center;justify-content:center}
+.choisir{text-align:center;font-weight:bold;font-size:20px;margin:14px 0 2px}
+.format{text-align:center;color:#999;font-size:14px}
+label{font-weight:bold;display:block;margin:24px 0 8px}
+.champ{display:flex;align-items:center;gap:10px;border:1px solid #e5e7eb;border-radius:14px;padding:14px;box-shadow:0 2px 8px #0001}
+.champ input{border:0;outline:0;font-size:17px;width:100%}
+.pays{background:#f3f4f6;border:1px solid #e5e7eb;border-radius:10px;padding:6px 8px;font-weight:bold;white-space:nowrap}
+.aide{color:#777;font-size:14px;margin-top:8px}
+.codes{display:flex;gap:12px}
+.codes input{flex:1;height:72px;border:1px solid #ddd;border-radius:14px;text-align:center;font-size:28px;font-weight:bold;outline:none}
+button{width:100%;padding:18px;margin-top:26px;background:#6d28d9;color:#fff;border:0;border-radius:16px;font-size:18px;font-weight:bold;cursor:pointer}
+.conditions{text-align:center;color:#666;font-size:14px}
+.conditions b{color:#6d28d9}
+footer{text-align:center;padding:24px;color:#888;letter-spacing:3px;font-size:13px}
+footer b{color:#111;font-size:24px;letter-spacing:0}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>URTIN <span>| - Messager</span></header>
+<div class="page">
+<h1>Cree ton compte</h1>
+<p class="sous">Rejoins URTIN Messager en quelques secondes</p>
+<div class="photo" id="photoBox">👤<div class="plus">+</div></div>
+<input type="file" id="photoInput" accept="image/*" class="hidden">
+<p class="choisir">Choisir ta photo</p>
+<p class="format">Format JPG ou PNG</p>
+<label>Ton Nom</label>
+<div class="champ">👤<input id="nom" placeholder="Ex : Nathan Urtin"></div>
+<label>Ton Numero URTIN</label>
+<div class="champ"><span class="pays">🇨🇩 +243</span><input id="numero" inputmode="tel" placeholder="812 345 678">📞</div>
+<p class="aide">Ton numéro unique pour être contacté sur URTIN.</p>
+<label>CODE SECRET 🔒 <span style="color:#6d28d9">Privé</span></label>
+<div class="codes" id="codes">
+<input maxlength="1" inputmode="numeric">
+<input maxlength="1" inputmode="numeric">
+<input maxlength="1" inputmode="numeric">
+<input maxlength="1" inputmode="numeric">
+</div>
+<p class="aide">Code privé à 4 chiffres pour sécuriser ton compte. 👁</p>
+<button id="btn">👤+ S'ENREGISTRER</button>
+<p class="conditions">En t'inscrivant, tu acceptes les <b>conditions d'utilisation</b> d'URTIN.</p>
+</div>
+<footer>CREATEURS - <span style="color:#6d28d9">URTIN</span><br><br><b>URTIN</b><br>Messager sécurisé et privé</footer><script>
 var photoData="";
 var box=document.getElementById("photoBox");
 var input=document.getElementById("photoInput");
